@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   applyAnswer,
   applyTrap,
+  drawCoercion,
   cooldownRemainingSec,
   isSuspiciouslyFast,
   finalize,
@@ -129,5 +130,65 @@ describe("game rules", () => {
     expect(isSuspiciouslyFast(8_000, 10)).toBe(true);
     expect(isSuspiciouslyFast(20_000, 10)).toBe(false);
     expect(isSuspiciouslyFast(2_000, 2)).toBe(false);
+  });
+
+  it("draws a mandate for both locked questions and no others", () => {
+    expect(drawCoercion("SEED_A", () => 0)).toEqual({
+      "2": { key: "A", rescue: true }, "4": { key: "A", rescue: true },
+    });
+    expect(drawCoercion("SEED_B", (size) => size - 1)).toEqual({
+      "2": { key: "B", rescue: false }, "4": { key: "B", rescue: false },
+    });
+  });
+
+  it.each([1, 2, 3, 4, 5, 6])("ignores a non-mandated answer for role %s", (roleId) => {
+    for (const stepIndex of [2, 6]) {
+      const state = { ...newCoreState(roleId), stepIndex,
+        coercion: { "2": { key: "B", rescue: false }, "4": { key: "B", rescue: false } } };
+      const out = applyAnswer(state, "A");
+      expect(out.state).toBe(state);
+      expect(out.finished).toBe(false);
+      expect(out.dead).toBe(false);
+    }
+  });
+
+  it("rescues exactly 15 of the 100 equally likely draws from a lethal mandate", () => {
+    let rescued = 0;
+    for (let roll = 0; roll < 100; roll++) {
+      const coercion = drawCoercion("SEED_A", (size) => size === 100 ? roll : 0);
+      const state = { ...newCoreState(1), stepIndex: 2, coercion };
+      const first = applyAnswer(state, "A");
+      expect(applyAnswer(state, "A")).toEqual(first);
+      if (!first.dead) {
+        rescued++;
+        expect(first.state.rawScore).toBe(10);
+        expect(first.state.stepIndex).toBe(3);
+      }
+    }
+    expect(rescued).toBe(15);
+  });
+
+  it("executes the mandate on timeout, with the same stored rescue outcome", () => {
+    const state = { ...newCoreState(3), stepIndex: 6,
+      coercion: { "4": { key: "A", rescue: false } } };
+    expect(applyAnswer(state, null).dead).toBe(true);
+    expect(applyAnswer(state, null)).toEqual(applyAnswer(state, "A"));
+    const saved = applyAnswer({ ...state, coercion: { "4": { key: "A", rescue: true } } }, null);
+    expect(saved.dead).toBe(false);
+    expect(saved.state.stepIndex).toBe(7);
+  });
+
+  it("a rescued player can win but still needs the right culprit and enough points", () => {
+    let state: CoreState = { ...newCoreState(3), coercion: {
+      "2": { key: "B", rescue: false }, "4": { key: "A", rescue: true },
+    } };
+    for (const key of [...PERFECT_A.slice(0, 6), "A", "c", "C", "c"]) {
+      const out = applyAnswer(state, key);
+      expect(out.dead).toBe(false);
+      state = { ...state, ...out.state };
+    }
+    expect(finalize(state, false)).toEqual({ win: true, score: 100, rank: "S" });
+    expect(finalize({ ...state, q5Correct: false }, false).win).toBe(false);
+    expect(finalize({ ...state, rawScore: 59 }, false).win).toBe(false);
   });
 });

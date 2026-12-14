@@ -7,5 +7,7 @@
 - [x] Thêm nhạc nền lặp lại đoạn 1:08–1:40 và nút bật/tắt; đã thử phát nhạc thật, lặp, chuyển màn và tắt trên máy tính cùng hai kích thước điện thoại.
 - [x] Thêm hiệu ứng nhẹ khi vào màn, trải thẻ, mở thân phận và xem hồ sơ; kiểm tra điện thoại, máy tính và chế độ giảm chuyển động.
 
-- [ ] Đổi câu cưỡng chế thành chỉ nhận một đáp án cho mọi nhân vật; chờ chủ dự án chọn cách chỉ định đáp án.
-- [ ] Giữ cơ hội thắng 15% khi bị cưỡng chế; chờ xác nhận là cơ hội được cứu, thắng cả ván hay đường thắng nhờ suy luận.
+- [ ] Câu 2 và Câu 4 chọn một đáp án cưỡng chế ngẫu nhiên mỗi ván, lưu ổn định; đáp án khác vô hiệu với mọi nhân vật.
+- [ ] Thêm 15% được cứu khi đáp án cưỡng chế gây tử vong; vẫn phải phá án đúng để thắng.
+
+- [ ] Kiểm thử luật cưỡng chế, chống đổi kết quả khi tải lại và thao tác trên màn chơi.

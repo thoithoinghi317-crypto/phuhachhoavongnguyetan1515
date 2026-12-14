@@ -326,7 +326,22 @@ export function buildQuestions(seed: Seed): Question[] {
 
 export const STEP_COUNT = 10;
 
+export type Coercion = Record<string, { key: string; rescue: boolean }>;
+
+/** Draw once per session; callers persist both the mandate and the rescue draw. */
+export function drawCoercion(seed: Seed, draw: (size: number) => number): Coercion {
+  const result: Coercion = {};
+  for (const q of buildQuestions(seed)) {
+    if (!q.locked) continue;
+    const option = q.options[draw(q.options.length)];
+    if (!option) throw new Error("Invalid coercion draw");
+    result[q.id] = { key: option.key, rescue: draw(100) < 15 };
+  }
+  return result;
+}
+
 export type CoreState = {
+  coercion?: Coercion;
   roleId: number;
   seed: Seed;
   faction: Faction;
@@ -378,6 +393,14 @@ function die(state: CoreState, reason: string): StepOutcome {
  */
 export function applyAnswer(state: CoreState, choiceKey: string | null): StepOutcome {
   const q = currentQuestion(state);
+  const mandate = q.locked ? state.coercion?.[q.id] : undefined;
+  if (mandate) {
+    // The clock cannot be used to dodge a mandate. Other answers do nothing.
+    if (choiceKey !== null && choiceKey !== mandate.key) {
+      return { state, dead: false, deathReason: null, injured: false, finished: false };
+    }
+    choiceKey = mandate.key;
+  }
   const next: CoreState = { ...state, stepIndex: state.stepIndex + 1 };
   const advance = (injured = false): StepOutcome => ({
     state: next,
@@ -395,7 +418,7 @@ export function applyAnswer(state: CoreState, choiceKey: string | null): StepOut
   const opt = q.options.find((o) => o.key === choiceKey);
   if (!opt) throw new Error("Unknown option");
 
-  if (opt.deathFactions?.includes(state.faction)) {
+  if (opt.deathFactions?.includes(state.faction) && !mandate?.rescue) {
     return die(
       state,
       opt.deathReasons?.[state.faction] ?? opt.deathReason ?? TIMEOUT_DEATH_REASON,

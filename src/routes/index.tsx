@@ -232,7 +232,13 @@ function Index() {
             có 5s).
           </li>
           <li>
-            Câu 2 và Câu 4 là <strong>[HỆ THỐNG BẮT BUỘC CHỌN]</strong>, khóa nút bỏ qua.
+            Câu 2 và Câu 4 cưỡng chế một đáp án ngẫu nhiên mỗi ván, áp dụng cho mọi nhân vật
+            và giữ nguyên khi tải lại. Đáp án khác vô hiệu; hết giờ mật lệnh tự thi hành.
+          </li>
+          <li>
+            Nếu đáp án cưỡng chế gây tử vong, có 15% cơ hội được cứu để tiếp tục.
+            Cơ hội được cứu được chốt một lần cho mỗi câu trong phiên, không đổi khi tải lại.
+            Bạn vẫn phải sống sót, phá án đúng và đủ điểm mới thắng.
           </li>
           <li>
             Chọn sai bẫy tử vong ở Câu Nhỏ hoặc hết giờ câu nhỏ sẽ kết thúc màn chơi ngay lập tức.

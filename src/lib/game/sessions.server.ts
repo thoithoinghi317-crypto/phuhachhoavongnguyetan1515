@@ -11,12 +11,14 @@ import {
   buildQuestions,
   cooldownRemainingSec,
   currentQuestion,
+  drawCoercion,
   finalize,
   isSuspiciouslyFast,
   newCoreState,
   resolveClues,
   trapNote,
   type CoreState,
+  type Coercion,
   type Faction,
   type Seed,
   type StepOutcome,
@@ -46,7 +48,13 @@ function subOrders(row: Row): Record<string, string[]> {
 }
 
 function toCore(row: Row): CoreState {
+  const coercion: Coercion = {};
+  for (const id of ["2", "4"]) {
+    const stored = subOrders(row)[`__coercion_${id}`];
+    if (stored?.[0]) coercion[id] = { key: stored[0], rescue: stored[1] === "saved" };
+  }
   return {
+    coercion,
     roleId: row.role_id,
     seed: row.case_seed as Seed,
     faction: row.hidden_faction as Faction,
@@ -106,6 +114,9 @@ function buildView(row: Row, now: number, injured = false): GameView {
       type: q.type,
       stepLabel: q.stepLabel,
       locked: q.locked,
+      ...(core.coercion?.[q.id]
+        ? { forcedOptionIndex: displayKeys(row).indexOf(core.coercion[q.id]!.key) }
+        : {}),
       timer: q.timer,
       title: q.title,
       prompt: q.prompt,
@@ -227,6 +238,11 @@ export async function startSession(input: {
   const orders: Record<string, string[]> = {};
   for (const q of buildQuestions(core.seed)) {
     if (q.type === "SUB") orders[q.id] = shuffle(q.options.map((o) => o.key));
+  }
+  const coercion = drawCoercion(core.seed, (size) => Math.floor(Math.random() * size));
+  for (const [id, mandate] of Object.entries(coercion)) {
+    // Kept in the existing private session JSON, never included in GameView.
+    orders[`__coercion_${id}`] = [mandate.key, mandate.rescue ? "saved" : "fatal"];
   }
   const name = input.guestName || `Khach_${input.guestToken.slice(-4).toUpperCase()}`;
   const { data, error } = await supabaseAdmin

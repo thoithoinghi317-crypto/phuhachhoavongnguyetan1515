@@ -55,21 +55,33 @@ function QuestionBody({
         <p className="drop-cap mt-2 font-serif text-[15px] leading-relaxed text-ink md:text-base">
           {question.prompt}
         </p>
+        {question.forcedOptionIndex !== undefined ? (
+          <p role="status" className="mt-3 border border-vermilion/40 bg-silk-aged p-3 text-sm font-semibold text-vermilion">
+            Mật lệnh cưỡng chế: chỉ đáp án {label(question.forcedOptionIndex)} có hiệu lực, bất kể thân phận.
+            Các đáp án khác vô hiệu. Hết giờ, mật lệnh tự thi hành.
+            Nếu mật lệnh gây tử vong, bạn có 15% cơ hội được cứu để tiếp tục phá án.
+          </p>
+        ) : null}
         <div className="mt-4 space-y-2.5">
           {question.options.map((text, idx) => (
             <button
               key={idx}
               type="button"
               aria-pressed={selected === idx}
-              disabled={pending}
+              disabled={pending || (question.forcedOptionIndex !== undefined && idx !== question.forcedOptionIndex)}
               onClick={() => setSelected(idx)}
-              className="bamboo-option grid min-h-12 w-full grid-cols-[auto_minmax(0,1fr)] items-start gap-3 p-3.5 text-left"
+              className="bamboo-option grid min-h-12 w-full grid-cols-[auto_minmax(0,1fr)] items-start gap-3 p-3.5 text-left disabled:cursor-not-allowed disabled:opacity-50"
             >
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm bg-jade font-mono text-sm font-bold text-gold-bright">
                 {label(idx)}
               </span>
               <span className="font-serif text-sm leading-relaxed text-ink md:text-[15px]">
                 {text}
+                {question.forcedOptionIndex !== undefined ? (
+                  <span className="mt-1 block font-subtitle text-xs font-semibold text-vermilion">
+                    {idx === question.forcedOptionIndex ? "Mật lệnh bắt buộc" : "Vô hiệu"}
+                  </span>
+                ) : null}
               </span>
             </button>
           ))}

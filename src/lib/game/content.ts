@@ -157,6 +157,8 @@ export type PublicQuestion = {
   type: "BIG" | "SUB";
   stepLabel: string;
   locked: boolean;
+  /** A public mandate, not the correct answer or hidden rescue draw. */
+  forcedOptionIndex?: number;
   timer: number;
   title: string;
   prompt: string;
