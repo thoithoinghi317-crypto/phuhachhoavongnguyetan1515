@@ -78,6 +78,16 @@ describe("game rules", () => {
     expect(out.state.rawScore).toBe(5 + 15 + 5 + 20 + 5 + 15 - 15);
   });
 
+  it("the final retreat trap distinguishes Black and Neutral deaths", () => {
+    const black = play(1, [...PERFECT_A.slice(0, 9), "b"]);
+    const neutral = play(6, [...PERFECT_A.slice(0, 9), "b"]);
+    expect(black.dead).toBe(true);
+    expect(neutral.dead).toBe(true);
+    expect(black.deathReason).toBeTruthy();
+    expect(neutral.deathReason).toBeTruthy();
+    expect(black.deathReason).not.toBe(neutral.deathReason);
+  });
+
   it("a wrong final culprit loses even with a high score", () => {
     const out = play(3, [...PERFECT_A.slice(0, 8), "B", "c"]);
     expect(out.state.rawScore).toBe(90);

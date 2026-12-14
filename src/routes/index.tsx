@@ -12,7 +12,15 @@ import { ScrollDialog } from "@/components/game/ScrollDialog";
 import { answerQuestion, getGameState, inspectTrap, startGame } from "@/lib/game.functions";
 import shareCover from "@/assets/share-cover.jpg.asset.json";
 import { getSiteOrigin } from "@/lib/site.functions";
-import { ROLES, TIMELINE, TRAP_TITLES, type GameView } from "@/lib/game/content";
+import {
+  CASE_BACKGROUND,
+  CASE_SETTING,
+  CORONER_REPORT,
+  ROLES,
+  TIMELINE,
+  TRAP_TITLES,
+  type GameView,
+} from "@/lib/game/content";
 
 const TITLE = "Huyết Án Đêm Vọng Nguyệt — Game trinh thám cung đình";
 const DESCRIPTION =
@@ -234,6 +242,10 @@ function Index() {
             Cần đạt tối thiểu <strong>60 / 100 điểm</strong>, sống sót qua Câu 5.1 và chọn đúng
             trùm cuối ở Câu 5 để Thắng.
           </li>
+          <li>
+            Điểm thô tối đa là 110 và được chuẩn hóa trong khoảng 0–100. Hạng S: 90–100; hạng A:
+            75–89; hạng B: 60–74.
+          </li>
         </ul>
       ),
     });
@@ -244,11 +256,15 @@ function Index() {
       tag: "Hồ sơ chung hiện trường",
       body: (
         <>
+          <section className="space-y-2 border border-wood/45 bg-silk p-3.5 text-sm leading-relaxed">
+            <p className="font-subtitle text-[11px] font-bold uppercase tracking-wider text-vermilion">
+              {CASE_SETTING}
+            </p>
+            <h3 className="font-display text-xl font-bold text-ink">Hồ sơ vụ án</h3>
+            <p>{CASE_BACKGROUND}</p>
+          </section>
           <div className="border border-wood/55 bg-silk-aged p-3.5 text-sm leading-relaxed">
-            <strong className="text-vermilion">Kết luận Ngỗ tác:</strong> Thái Hậu không trúng độc
-            qua đường miệng (ngân châm thử trà không đổi màu). Đầu ngón tay cái bên phải có vết xước
-            rướm máu nhỏ thâm tím. Trúng kịch độc <em>Hàn Tinh Thảo</em> ngấm qua vết thương hở, kết
-            hợp kích ứng hô hấp khiến tim ngừng đập tức thì.
+            <strong className="text-vermilion">Biên bản khám nghiệm tử thi:</strong> {CORONER_REPORT}
           </div>
           <ul className="space-y-2">
             {TIMELINE.map((t) => (

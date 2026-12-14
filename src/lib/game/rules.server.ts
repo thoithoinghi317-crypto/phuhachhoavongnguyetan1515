@@ -56,6 +56,8 @@ type Option = {
   /** Factions killed on the spot by this option. */
   deathFactions?: Faction[];
   deathReason?: string;
+  /** Contextual wording when one option kills more than one faction. */
+  deathReasons?: Partial<Record<Faction, string>>;
   /** Survivors of a trap meant for another faction lose this much instead. */
   fallbackDelta?: number;
 };
@@ -260,7 +262,7 @@ export function buildQuestions(seed: Seed): Question[] {
           text: "Rút vũ khí/ám khí thủ sẵn hoặc lớn tiếng uy hiếp ngược lại để thị uy.",
           deathFactions: ["BLACK"],
           fallbackDelta: -10,
-          deathReason: "Hành tung lộ liễu bất cẩn, bị phản đòn chí mạng.",
+          deathReason: "Hành tung lộ liễu, bất cẩn, bị phản đòn chí mạng hoặc đồng bọn trừ khử.",
         },
         {
           key: "c",
@@ -307,7 +309,10 @@ export function buildQuestions(seed: Seed): Question[] {
           text: "Quay lại phòng riêng thu dọn đồ đạc cá nhân rồi mới rời cung.",
           deathFactions: ["BLACK", "NEUTRAL"],
           fallbackDelta: -10,
-          deathReason: "Bất cẩn quay lại điểm mù và do dự phút chót, bị kẹt lại trong cung cấm.",
+          deathReasons: {
+            BLACK: "Bất cẩn quay lại điểm mù, bị dính bẫy trong phòng riêng.",
+            NEUTRAL: "Do dự phút chót, bị kẹt lại khi cung cấm đóng cửa và bị hại.",
+          },
         },
         {
           key: "c",
@@ -391,7 +396,10 @@ export function applyAnswer(state: CoreState, choiceKey: string | null): StepOut
   if (!opt) throw new Error("Unknown option");
 
   if (opt.deathFactions?.includes(state.faction)) {
-    return die(state, opt.deathReason ?? TIMEOUT_DEATH_REASON);
+    return die(
+      state,
+      opt.deathReasons?.[state.faction] ?? opt.deathReason ?? TIMEOUT_DEATH_REASON,
+    );
   }
 
   if (q.type === "SUB") {
@@ -476,7 +484,7 @@ const CLUES: Clue[] = [
     unlockStep: 0,
     owners: both([1, 5]),
     content: both(
-      "Quai cầm bên phải có vết sứt nhỏ sắc cạnh mới hình thành, trên vết sứt dính lớp bột trắng mịn không tan trong nước — buộc phải xát lên quai cầm để ngấm qua vết xước ngón tay.",
+      "Vành miệng chén trơn nhẵn, nhưng quai cầm bên phải có một vết sứt nhỏ sắc cạnh mới hình thành, trên vết sứt dính lớp bột trắng mịn không tan trong nước. Giải thích của Ngỗ tác: Loại bột trắng này không tan trong nước; nếu bỏ thẳng vào trà sẽ đóng váng trắng lộ liễu, nên kẻ bôi thuốc buộc phải xát lên quai cầm để ngấm từ từ qua da tay — nhưng do chén bị sứt quai sắc cạnh nên vô tình rạch xước ngón tay Thái Hậu.",
     ),
     selfView: both({
       1: "Chiếc chén ngọc có vết sứt quai dính lớp bột trắng mịn không tan trong nước — chính là thứ bột bạn đã bôi lên quai chén lúc 20h30, nhưng ai đó đã đánh tráo nó thành kịch độc.",
@@ -489,7 +497,7 @@ const CLUES: Clue[] = [
     unlockStep: 0,
     owners: both([4, 6]),
     content: both(
-      "Tro trầm cháy dở có mùi ngọt gắt bất thường. Ngỗ tác xác định bị trộn thêm phấn hoa Dạ Lai Hương — chất xúc tác khiến độc tính Hàn Tinh Thảo phát tác nhanh gấp 5 lần.",
+      "Tro trầm cháy dở có mùi ngọt gắt bất thường. Ngỗ tác xác định trong trầm bình thường bị trộn thêm phấn hoa Dạ Lai Hương — chất xúc tác khiến độc tính của Hàn Tinh Thảo phát tác nhanh gấp 5 lần, không phải hung khí chính.",
     ),
     selfView: both({
       4: "Lư trầm chứa phấn hoa Dạ Lai Hương do bạn pha theo lệnh đại thần để giúp Thái Hậu dễ ngủ — vô tình trở thành chất xúc tác đẩy nhanh kịch độc.",
@@ -498,11 +506,11 @@ const CLUES: Clue[] = [
   },
   {
     id: "C",
-    title: "Mảnh giấy đốt dở",
+    title: "Mảnh giấy đốt dở trong chậu than",
     unlockStep: 1,
     owners: both([6]),
     content: both(
-      "Sót lại trong chậu than dòng chữ: 'Mệnh cũ phải đền... giờ Tuất...' cùng một góc triện mực son mờ về chuyện phế lập Thái Tử.",
+      "Sót lại trong chậu than dòng chữ: 'Mệnh cũ phải đền... giờ Tuất...' cùng một góc triện mực son mờ. Đây là manh mối nhiễu về chuyện phế lập Thái Tử, không liên quan trực tiếp vụ hạ độc.",
     ),
     selfView: both({
       6: "Mảnh giấy mật thư bạn đốt dở trong chậu than trước khi rời điện lúc 20h00 — chỉ liên quan chuyện phế lập Thái Tử, không phải chứng cứ hạ độc.",
@@ -510,11 +518,11 @@ const CLUES: Clue[] = [
   },
   {
     id: "D",
-    title: "Khăn gấm hoa mai",
+    title: "Khăn gấm thêu hoa mai",
     unlockStep: 2,
     owners: both([1]),
     content: both(
-      "Rơi ở hành lang phía Đông Trường Lạc Cung, vương bụi tro trầm và hương phấn nữ nhi của Thục Quý Phi.",
+      "Rơi ở hành lang phía Đông Trường Lạc Cung, vương bụi tro trầm và hương phấn nữ nhi. Vật chứng khẳng định Thục Quý Phi có tiếp xúc gần hiện trường và mang theo bột phấn.",
     ),
     selfView: both({
       1: "Chiếc khăn gấm thêu hoa mai của bạn đánh rơi ở hành lang phía Đông, trên khăn vẫn vương bụi tro trầm và hương phấn từ hộp phấn của bạn.",
@@ -554,11 +562,11 @@ const CLUES: Clue[] = [
   },
   {
     id: "G",
-    title: "Hồ sơ Tô gia",
+    title: "Hồ sơ Tô gia 22 năm trước",
     unlockStep: 2,
     owners: both([1, 3, 5, 6]),
     content: both(
-      "Sổ hộ tịch Đại Lý Tự ghi nhận Tô gia nhận nuôi bé gái sơ sinh đêm Trung Thu 22 năm trước, vai trái có vết bớt hoa mai; trang cuối đã bị xé.",
+      "Sổ hộ tịch lưu tại Đại Lý Tự ghi nhận Tô gia nhận nuôi một bé gái sơ sinh vào đêm Trung Thu 22 năm trước, trên vai trái có vết bớt hình hoa mai; trang cuối ghi tên cha mẹ ruột đã bị xé mất.",
     ),
     selfView: both({
       1: "Sổ hộ tịch ghi nhận Tô gia nhận nuôi một bé gái vai trái có vết bớt hình hoa mai vào đúng đêm Trung Thu 22 năm trước — khớp hoàn toàn với vết bớt trên vai bạn.",
@@ -569,7 +577,7 @@ const CLUES: Clue[] = [
   },
   {
     id: "H",
-    title: "Sổ kiểm tra lễ vật",
+    title: "Sổ kiểm tra lễ vật & xuất kho dược (20h20)",
     unlockStep: 3,
     owners: { SEED_A: [2], SEED_B: [4] },
     content: {

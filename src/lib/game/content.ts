@@ -13,6 +13,14 @@ export type PublicRole = {
   glyph: "crown" | "shield" | "scale" | "flask" | "key" | "landmark";
 };
 
+export const CASE_SETTING = "Đại Tĩnh Triều · Năm Khang Ninh thứ 18";
+
+export const CASE_BACKGROUND =
+  "Vào đêm Trung Thu (giờ Hợi, 21h00–23h00), Hoàng Thái Hậu (Trương Thị) đột ngột băng hà tại tẩm điện Trường Lạc Cung ngay sau tiệc thưởng nguyệt riêng tư. Hoàng Thượng hạ lệnh phong tỏa nội cung, yêu cầu hoàn tất hồ sơ điều tra trước giờ Tý.";
+
+export const CORONER_REPORT =
+  "Thái Hậu không trúng độc qua đường miệng (ngân châm thử trà trong ấm không đổi màu đen). Tuy nhiên, đầu ngón tay cái bên phải có một vết xước rướm máu rất nhỏ, vùng da quanh vết xước thâm tím. Kết luận: Trúng kịch độc Hàn Tinh Thảo ngấm qua vết thương hở, kết hợp kích ứng hô hấp khiến tim ngừng đập tức thì.";
+
 export const ROLES: PublicRole[] = [
   {
     roleId: 1,
@@ -98,23 +106,29 @@ export const ROLES: PublicRole[] = [
 ];
 
 export const TIMELINE: { time: string; text: string }[] = [
-  { time: "19h30", text: "Tể Tướng Quốc Công xin phép vào tẩm điện tâu việc mật, rời đi lúc 20h00." },
+  {
+    time: "19h30",
+    text: "Giờ Tuất sơ — Tể Tướng Quốc Công xin phép vào tẩm điện tâu việc mật, rời đi lúc 20h00.",
+  },
   {
     time: "20h15",
-    text: "Cung Nữ Tổng Quản dâng trà Bạch Cúc lên bàn ngọc, sau đó lui ra ngoài cửa điện.",
+    text: "Giờ Tuất chính — Cung Nữ Tổng Quản dâng trà Bạch Cúc lên bàn ngọc, sau đó lui ra ngoài cửa điện.",
   },
   {
     time: "20h20",
-    text: "Trạm Kiểm Tra Lễ Vật Tiền Điện: Hộp phấn hoa cúc của Thục Quý Phi được giữ kiểm tra 5 phút trước khi đưa vào tẩm điện.",
+    text: "Giờ Tuất trung — Trạm Kiểm Tra Lễ Vật Tiền Điện giữ hộp phấn hoa cúc của Thục Quý Phi kiểm tra an toàn 5 phút trước khi đưa vào tẩm điện, tạo kẽ hở thời gian cho kẻ tráo độc đánh tráo bột trước 20h30.",
   },
-  { time: "20h30", text: "Thục Quý Phi đến vấn an Thái Hậu, ngồi trò chuyện riêng khoảng 15 phút." },
+  {
+    time: "20h30",
+    text: "Giờ Tuất mạt — Thục Quý Phi đến vấn an Thái Hậu, ngồi trò chuyện riêng khoảng 15 phút.",
+  },
   {
     time: "20h50",
-    text: "Ngự Tiền Thị Vệ nghe tiếng động lạ phía hậu viện, rời vị trí canh gác 5 phút.",
+    text: "Ngự Tiền Thị Vệ nghe tiếng động lạ phía hậu viện, rời vị trí canh gác để kiểm tra 5 phút.",
   },
   {
     time: "21h05",
-    text: "Thái Y Viện Phán vào bắt mạch định kỳ, phát hiện Hoàng Thái Hậu đã tắt thở.",
+    text: "Giờ Hợi sơ — Thái Y Viện Phán vào bắt mạch định kỳ, phát hiện Hoàng Thái Hậu đã tắt thở.",
   },
 ];
 

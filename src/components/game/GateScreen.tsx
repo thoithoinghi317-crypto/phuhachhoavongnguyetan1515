@@ -1,5 +1,6 @@
 import { Award, Stamp } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import { CASE_SETTING } from "@/lib/game/content";
 
 type Props = {
   initialName: string;
@@ -48,6 +49,9 @@ export function GateScreen({ initialName, onStart, onLeaderboard }: Props) {
             <span className="seal-plaque inline-block px-3.5 py-1 text-[10px] font-bold font-subtitle uppercase tracking-[0.2em]">
               Mật Chỉ Hoàng Thành
             </span>
+            <p className="pt-1 font-subtitle text-[10px] font-semibold uppercase tracking-[0.16em] text-sepia">
+              {CASE_SETTING}
+            </p>
             <h1 className="pt-1 font-display text-4xl font-bold leading-none text-ink sm:text-5xl">
               Huyết Án
               <br />
