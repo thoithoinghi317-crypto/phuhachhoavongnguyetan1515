@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { CardsScreen } from "@/components/game/CardsScreen";
+import { BackgroundMusic } from "@/components/game/BackgroundMusic";
 import { DeskScreen } from "@/components/game/DeskScreen";
 import { EndScreen } from "@/components/game/EndScreen";
 import { GameHeader } from "@/components/game/GameHeader";
@@ -288,6 +289,7 @@ function Index() {
       }`}
     >
       <GameHeader
+        musicControl={<BackgroundMusic />}
         guestName={shownName}
         timer={
           question ? { sec: remainingSec, max: question.timer, label: question.stepLabel } : null

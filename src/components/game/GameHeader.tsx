@@ -1,4 +1,5 @@
 import { Award, Feather, Scroll } from "lucide-react";
+import type { ReactNode } from "react";
 import logo from "@/assets/logo.png";
 
 type Props = {
@@ -6,11 +7,12 @@ type Props = {
   timer: { sec: number; max: number; label: string } | null;
   onRules: () => void;
   onLeaderboard: () => void;
+  musicControl?: ReactNode;
 };
 
 const CIRCUMFERENCE = 87.96;
 
-export function GameHeader({ guestName, timer, onRules, onLeaderboard }: Props) {
+export function GameHeader({ guestName, timer, onRules, onLeaderboard, musicControl }: Props) {
   const ratio = timer ? Math.max(0, Math.min(1, timer.sec / timer.max)) : 1;
   const urgent = timer ? timer.sec <= 5 : false;
   return (
@@ -90,6 +92,7 @@ export function GameHeader({ guestName, timer, onRules, onLeaderboard }: Props) 
       ) : null}
 
       <div className="flex shrink-0 items-center gap-2">
+        {musicControl}
         {guestName ? (
           <span className="hidden items-center gap-1.5 rounded border border-gold/30 bg-jade px-2.5 py-1 text-xs text-gold-bright sm:inline-flex">
             <Feather className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
