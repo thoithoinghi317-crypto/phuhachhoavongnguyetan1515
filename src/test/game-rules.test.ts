@@ -1,0 +1,108 @@
+import { describe, expect, it } from "vitest";
+import {
+  applyAnswer,
+  applyTrap,
+  finalize,
+  newCoreState,
+  resolveClues,
+  type CoreState,
+  type StepOutcome,
+} from "@/lib/game/rules.server";
+
+function play(roleId: number, keys: (string | null)[]): StepOutcome {
+  let state: CoreState = newCoreState(roleId);
+  let last: StepOutcome | undefined;
+  for (const key of keys) {
+    last = applyAnswer(state, key);
+    if (last.finished) return last;
+    state = last.state;
+  }
+  if (!last) throw new Error("no answers");
+  return last;
+}
+
+// Best line for a White-faction investigator in the main branch.
+const PERFECT_A = ["B", "b", "B", "c", "B", "b", "B", "c", "C", "c"];
+
+describe("game rules", () => {
+  it("a flawless run wins with 100 points and rank S", () => {
+    const out = play(3, PERFECT_A);
+    expect(out.finished).toBe(true);
+    expect(out.dead).toBe(false);
+    expect(out.state.rawScore).toBe(110);
+    expect(finalize(out.state, out.dead)).toEqual({ win: true, score: 100, rank: "S" });
+  });
+
+  it("the Guard card flips the culprit to the Physician", () => {
+    const guardPicksHimself = play(2, PERFECT_A);
+    expect(finalize(guardPicksHimself.state, false).win).toBe(false);
+    const guardPicksPhysician = play(2, [...PERFECT_A.slice(0, 8), "A", "c"]);
+    expect(finalize(guardPicksPhysician.state, false)).toEqual({ win: true, score: 100, rank: "S" });
+  });
+
+  it("question 2A kills the Black faction before any points, but spares the framed Guard", () => {
+    const consort = play(1, ["B", "b", "A"]);
+    expect(consort.dead).toBe(true);
+    expect(consort.state.rawScore).toBe(20);
+    const guard = play(2, ["B", "b", "A"]);
+    expect(guard.dead).toBe(false);
+    expect(guard.state.rawScore).toBe(30);
+  });
+
+  it("question 4A kills the White faction and only costs others the better answer", () => {
+    expect(play(3, [...PERFECT_A.slice(0, 6), "A"]).dead).toBe(true);
+    const neutral = play(6, [...PERFECT_A.slice(0, 6), "A"]);
+    expect(neutral.dead).toBe(false);
+    expect(neutral.state.rawScore).toBe(65 + 5);
+  });
+
+  it("a small-question trap kills its own faction and wounds the others for 10 points", () => {
+    expect(play(5, ["B", "b", "B", "b"]).dead).toBe(true);
+    const white = play(3, ["B", "b", "B", "b"]);
+    expect(white.dead).toBe(false);
+    expect(white.injured).toBe(true);
+    expect(white.state.rawScore).toBe(35 - 10);
+  });
+
+  it("running out of time scores nothing on a big question and is fatal on a small one", () => {
+    const big = play(3, [null]);
+    expect(big.dead).toBe(false);
+    expect(big.state.rawScore).toBe(0);
+    expect(play(3, ["B", null]).dead).toBe(true);
+  });
+
+  it("claiming two culprits after a wrong question 1 costs 15 points", () => {
+    const out = play(3, ["A", "b", "B", "c", "B", "b", "B"]);
+    expect(out.state.rawScore).toBe(5 + 15 + 5 + 20 + 5 + 15 - 15);
+  });
+
+  it("a wrong final culprit loses even with a high score", () => {
+    const out = play(3, [...PERFECT_A.slice(0, 8), "B", "c"]);
+    expect(out.state.rawScore).toBe(90);
+    expect(finalize(out.state, false)).toEqual({ win: false, score: 90, rank: null });
+  });
+
+  it("ranks: 75-89 is A, 60-74 is B, below 60 loses", () => {
+    const base = { ...play(3, PERFECT_A).state };
+    expect(finalize({ ...base, rawScore: 89 }, false).rank).toBe("A");
+    expect(finalize({ ...base, rawScore: 74 }, false).rank).toBe("B");
+    expect(finalize({ ...base, rawScore: 59 }, false).win).toBe(false);
+  });
+
+  it("one sealed item costs 15 points, the second one kills", () => {
+    const first = applyTrap(newCoreState(3), 1);
+    expect(first.dead).toBe(false);
+    expect(first.state.rawScore).toBe(-15);
+    expect(applyTrap(first.state, 1).state.rawScore).toBe(-15);
+    expect(applyTrap(first.state, 2).dead).toBe(true);
+  });
+
+  it("clues unlock with progress and locked clues carry no text", () => {
+    const start = resolveClues(newCoreState(1));
+    expect(start.filter((c) => c.unlocked).map((c) => c.id)).toEqual(["A", "B"]);
+    expect(start.find((c) => c.id === "F")?.text).toBeNull();
+    expect(start.find((c) => c.id === "A")?.isMine).toBe(true);
+    const afterQ3 = resolveClues({ ...newCoreState(1), stepIndex: 5 });
+    expect(afterQ3.every((c) => c.unlocked)).toBe(true);
+  });
+});
