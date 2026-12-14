@@ -26,6 +26,8 @@ export type Database = {
           guest_token: string
           hidden_faction: string
           id: string
+          ip_hash: string | null
+          is_flagged: boolean
           is_win: boolean
           q1_correct: boolean
           q4_chose_b: boolean
@@ -51,6 +53,8 @@ export type Database = {
           guest_token: string
           hidden_faction: string
           id?: string
+          ip_hash?: string | null
+          is_flagged?: boolean
           is_win?: boolean
           q1_correct?: boolean
           q4_chose_b?: boolean
@@ -75,6 +79,8 @@ export type Database = {
           guest_token?: string
           hidden_faction?: string
           id?: string
+          ip_hash?: string | null
+          is_flagged?: boolean
           is_win?: boolean
           q1_correct?: boolean
           q4_chose_b?: boolean

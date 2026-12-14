@@ -36,5 +36,6 @@ use the editor.
 - Small-question options are sent in the session's shuffled order and answered by display index, never by their own key. Why: the original key order gives away the safe option.
 - `game_sessions` is reached only through `supabaseAdmin` in `src/lib/game/sessions.server.ts`, with no anon or authenticated policies; callers are identified by session id plus guest token. Why: the table stores hidden state, and guests have no accounts.
 - Timers are judged by the server clock (`step_started_at`); every write is guarded on the current `step_index`. Why: reloads must not reset a timer or change a sealed answer.
+- New sessions are limited ad hoc to one per hashed IP per cooldown window, checked in `startSession`; raw IPs are never stored. Why: the design doc asks for it and the platform has no rate-limit primitive.
 - Rule changes get a case in `src/test/game-rules.test.ts`.
 - Colors are oklch tokens in `src/styles.css` (`bg-silk`, `text-ink`, `border-wood`, ...); components never use hex or arbitrary color classes.

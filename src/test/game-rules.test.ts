@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   applyAnswer,
   applyTrap,
+  cooldownRemainingSec,
+  isSuspiciouslyFast,
   finalize,
   newCoreState,
   resolveClues,
@@ -104,5 +106,18 @@ describe("game rules", () => {
     expect(start.find((c) => c.id === "A")?.isMine).toBe(true);
     const afterQ3 = resolveClues({ ...newCoreState(1), stepIndex: 5 });
     expect(afterQ3.every((c) => c.unlocked)).toBe(true);
+  });
+
+  it("a new session is allowed only 30 seconds after the previous one", () => {
+    expect(cooldownRemainingSec(null, 1_000_000)).toBe(0);
+    expect(cooldownRemainingSec(1_000_000, 1_000_000)).toBe(30);
+    expect(cooldownRemainingSec(1_000_000, 1_012_500)).toBe(18);
+    expect(cooldownRemainingSec(1_000_000, 1_030_000)).toBe(0);
+  });
+
+  it("runs answered faster than a person can read are flagged", () => {
+    expect(isSuspiciouslyFast(8_000, 10)).toBe(true);
+    expect(isSuspiciouslyFast(20_000, 10)).toBe(false);
+    expect(isSuspiciouslyFast(2_000, 2)).toBe(false);
   });
 });

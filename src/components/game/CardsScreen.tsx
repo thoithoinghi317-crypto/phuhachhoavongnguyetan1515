@@ -1,18 +1,32 @@
 import { ArrowRight } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ROLES, type PublicRole } from "@/lib/game/content";
 import { RoleGlyph, RoleVignette } from "./RoleArt";
 
 type Props = {
   pending: boolean;
   error: string | null;
+  /** When the 30-second cooldown between sessions ends (epoch ms), if one is running. */
+  retryAt: number | null;
   onEnter: (roleId: number) => void;
 };
 
 const DROPS = ["lg:mt-0", "lg:mt-5", "lg:mt-2", "lg:mt-6", "lg:mt-1", "lg:mt-4"];
 
-export function CardsScreen({ pending, error, onEnter }: Props) {
+export function CardsScreen({ pending, error, retryAt, onEnter }: Props) {
   const [role, setRole] = useState<PublicRole | null>(null);
+  const [waitSec, setWaitSec] = useState(0);
+
+  useEffect(() => {
+    if (retryAt === null) {
+      setWaitSec(0);
+      return;
+    }
+    const tick = () => setWaitSec(Math.max(0, Math.ceil((retryAt - Date.now()) / 1000)));
+    tick();
+    const id = window.setInterval(tick, 500);
+    return () => window.clearInterval(id);
+  }, [retryAt]);
 
   return (
     <main className="flex flex-1 flex-col items-center justify-center overflow-y-auto p-4 sm:p-6">
@@ -91,7 +105,7 @@ export function CardsScreen({ pending, error, onEnter }: Props) {
                 <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-sepia">
                   Ký ức riêng đêm Trung Thu
                 </div>
-                <p className="drop-cap font-serif text-sm leading-relaxed text-ink sm:text-base">
+                <p className="font-serif text-sm leading-relaxed text-ink sm:text-base">
                   {role.memory}
                 </p>
               </div>
@@ -102,17 +116,23 @@ export function CardsScreen({ pending, error, onEnter }: Props) {
                 </p>
               ) : null}
 
+              {waitSec > 0 ? (
+                <p role="status" className="mt-4 text-xs font-semibold text-vermilion">
+                  Mật thất chỉ mở một phiên mới mỗi 30 giây. Vui lòng chờ {waitSec} giây nữa.
+                </p>
+              ) : null}
+
               <div className="mt-5 flex flex-col items-center justify-between gap-3 border-t border-wood/30 pt-4 sm:flex-row">
                 <span className="text-xs text-sepia">
                   Mọi vật chứng gắn với vai này sẽ tự đổi sang ngôi thứ hai.
                 </span>
                 <button
                   type="button"
-                  disabled={pending}
+                  disabled={pending || waitSec > 0}
                   onClick={() => onEnter(role.roleId)}
                   className="flex w-full shrink-0 items-center justify-center gap-2 bg-vermilion px-6 py-2.5 text-sm font-bold text-silk shadow transition hover:bg-vermilion-deep disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                 >
-                  {pending ? "Đang trải chiếu…" : "Trải Chiếu Phá Án"}
+                  {pending ? "Đang trải chiếu…" : waitSec > 0 ? `Chờ ${waitSec} giây` : "Trải Chiếu Phá Án"}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>

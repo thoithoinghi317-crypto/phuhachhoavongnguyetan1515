@@ -1,5 +1,6 @@
 // Server-only session store: every answer is judged here against the server clock,
 // and the browser only ever receives a GameView.
+import { getRequestIP } from "@tanstack/react-start/server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Database } from "@/integrations/supabase/types";
 import type { GameView, Leaderboard, LeaderboardEntry } from "./content";
@@ -8,8 +9,10 @@ import {
   applyAnswer,
   applyTrap,
   buildQuestions,
+  cooldownRemainingSec,
   currentQuestion,
   finalize,
+  isSuspiciouslyFast,
   newCoreState,
   resolveClues,
   trapNote,
@@ -148,6 +151,7 @@ async function persist(row: Row, outcome: StepOutcome, nextStartAt: number, ende
     patch.rank_tier = final.rank;
     patch.death_reason = outcome.deathReason;
     patch.duration_sec = Math.max(1, Math.round((endedAt - created) / 1000));
+    patch.is_flagged = isSuspiciouslyFast(endedAt - created, s.stepIndex + (outcome.dead ? 1 : 0));
     patch.finished_at = new Date(endedAt).toISOString();
   } else {
     patch.step_index = s.stepIndex;
@@ -187,11 +191,38 @@ async function settleTimeouts(row: Row, now: number): Promise<Row> {
   return current;
 }
 
+async function hashIp(ip: string): Promise<string> {
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
+  return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export type StartResult = { ok: true; view: GameView } | { ok: false; retryAfterSec: number };
+
 export async function startSession(input: {
   guestToken: string;
   guestName: string;
   roleId: number;
-}): Promise<GameView> {
+}): Promise<StartResult> {
+  // Ad-hoc cooldown: one new session per network address every 30 seconds. Only a
+  // one-way hash of the address is stored; without an address the guest token is used.
+  const ip = getRequestIP({ xForwardedFor: true }) ?? null;
+  const ipHash = ip ? await hashIp(ip) : null;
+  const recent = supabaseAdmin
+    .from("game_sessions")
+    .select("created_at")
+    .order("created_at", { ascending: false })
+    .limit(1);
+  const last = await (ipHash
+    ? recent.eq("ip_hash", ipHash)
+    : recent.eq("guest_token", input.guestToken)
+  ).maybeSingle();
+  if (last.error) throw new Error(last.error.message);
+  const wait = cooldownRemainingSec(
+    last.data ? new Date(last.data.created_at).getTime() : null,
+    Date.now(),
+  );
+  if (wait > 0) return { ok: false, retryAfterSec: wait };
+
   const core = newCoreState(input.roleId);
   const orders: Record<string, string[]> = {};
   for (const q of buildQuestions(core.seed)) {
@@ -207,11 +238,12 @@ export async function startSession(input: {
       case_seed: core.seed,
       hidden_faction: core.faction,
       sub_orders: orders,
+      ip_hash: ipHash,
     })
     .select("*")
     .single();
   if (error) throw new Error(error.message);
-  return buildView(data, Date.now());
+  return { ok: true, view: buildView(data, Date.now()) };
 }
 
 export async function getSessionView(input: {
@@ -313,7 +345,8 @@ function boardQuery() {
 }
 
 export async function getLeaderboard(guestToken: string | null): Promise<Leaderboard> {
-  const top = await boardQuery();
+  // Suspiciously fast runs stay visible to their owner but never reach the public board.
+  const top = await boardQuery().eq("is_flagged", false);
   if (top.error) throw new Error(top.error.message);
   let mine: LeaderboardEntry[] = [];
   if (guestToken) {

@@ -8,6 +8,13 @@
       "when": 1797220375406,
       "tag": "0000_create_game_sessions",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797221310404,
+      "tag": "0001_session_rate_limit_and_flags",
+      "breakpoints": true
     }
   ]
 }

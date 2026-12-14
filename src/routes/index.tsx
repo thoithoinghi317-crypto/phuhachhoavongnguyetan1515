@@ -49,6 +49,7 @@ function Index() {
   const [detail, setDetail] = useState<Detail | null>(null);
   const [boardOpen, setBoardOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [retryAt, setRetryAt] = useState<number | null>(null);
   const seqRef = useRef(0);
   const firedSeq = useRef(-1);
 
@@ -92,7 +93,15 @@ function Index() {
   const start = useMutation({
     mutationFn: (roleId: number) =>
       startFn({ data: { guestToken: guestToken ?? "", guestName, roleId } }),
-    onSuccess: applyView,
+    onSuccess: (res) => {
+      if (res.ok) {
+        setRetryAt(null);
+        applyView(res.view);
+      } else {
+        setError(null);
+        setRetryAt(Date.now() + res.retryAfterSec * 1000);
+      }
+    },
     onError: () => setError(CONNECTION_ERROR),
   });
 
@@ -199,6 +208,7 @@ function Index() {
             Chọn sai bẫy tử vong ở Câu Nhỏ hoặc hết giờ câu nhỏ sẽ kết thúc màn chơi ngay lập tức.
           </li>
           <li>Đồng hồ vẫn chạy khi bạn soi vật chứng; đáp án đã đóng triện không thể chọn lại.</li>
+          <li>Mỗi người chơi chỉ mở được một phiên điều tra mới sau mỗi 30 giây.</li>
           <li>
             Cần đạt tối thiểu <strong>60 / 100 điểm</strong>, sống sót qua Câu 5.1 và chọn đúng
             trùm cuối ở Câu 5 để Thắng.
@@ -269,6 +279,7 @@ function Index() {
         <CardsScreen
           pending={start.isPending}
           error={error}
+          retryAt={retryAt}
           onEnter={(roleId) => start.mutate(roleId)}
         />
       ) : null}

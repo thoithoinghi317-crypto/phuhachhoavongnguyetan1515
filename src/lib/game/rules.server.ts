@@ -8,6 +8,22 @@ export type Seed = "SEED_A" | "SEED_B";
 export const WIN_THRESHOLD = 60;
 export const TRAP_PENALTY = 15;
 export const INJURY_PAUSE_MS = 2500;
+/** One new session per network address every this many seconds. */
+export const SESSION_COOLDOWN_SEC = 30;
+/** Below this average time per answer a run is treated as automated. */
+export const MIN_HUMAN_MS_PER_ANSWER = 1200;
+
+/** Seconds a caller must still wait before starting another session. */
+export function cooldownRemainingSec(lastCreatedMs: number | null, nowMs: number): number {
+  if (lastCreatedMs === null) return 0;
+  return Math.max(0, Math.ceil((lastCreatedMs + SESSION_COOLDOWN_SEC * 1000 - nowMs) / 1000));
+}
+
+/** Runs answered faster than a person can read are kept off the public board. */
+export function isSuspiciouslyFast(durationMs: number, answersGiven: number): boolean {
+  return answersGiven >= 4 && durationMs < answersGiven * MIN_HUMAN_MS_PER_ANSWER;
+}
+
 export const TIMEOUT_DEATH_REASON = "Do dự quá lâu trước nguy hiểm lúc đêm khuya.";
 
 const BASE_FACTIONS: Record<number, Faction> = {

@@ -120,7 +120,7 @@ export const TIMELINE: { time: string; text: string }[] = [
 
 export const TRAP_TITLES: Record<number, string> = {
   1: "Tờ sớ niêm phong sáp đen",
-  2: "Hộp gấm lạ không nhãn",
+  2: "Hộp gấm lạ không nhãn (Nghi vật phẩm dược)",
 };
 
 export type PublicQuestion = {
