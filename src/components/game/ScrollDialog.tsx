@@ -31,14 +31,14 @@ export function ScrollDialog({ open, onClose, title, tag, subtitle, wide, timer,
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-wood/35 bg-silk-aged/60 px-4 py-3 sm:px-5 sm:py-3.5">
               <div className="min-w-0">
                 {tag ? (
-                  <span className="seal-stamp mb-1 inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+                  <span className="seal-stamp mb-1 inline-block px-2 py-0.5 text-[10px] font-bold font-subtitle uppercase tracking-wider">
                     {tag}
                   </span>
                 ) : null}
                 <Dialog.Title className="font-display text-xl font-bold leading-tight text-ink sm:text-2xl">
                   {title}
                 </Dialog.Title>
-                {subtitle ? <p className="text-xs text-sepia">{subtitle}</p> : null}
+                {subtitle ? <p className="font-subtitle text-xs text-sepia">{subtitle}</p> : null}
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 {timer ? (

@@ -134,7 +134,7 @@ export function DeskScreen({
           <div className="ruled-silk-paper flex min-h-0 flex-1 flex-col overflow-hidden">
             <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-wood/35 bg-silk-aged/60 px-4 py-2.5 sm:px-6">
               <div className="flex min-w-0 items-center gap-2">
-                <span className="hidden shrink-0 bg-ink px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gold-bright sm:inline md:hidden lg:inline">
+                <span className="hidden shrink-0 bg-ink px-2 py-0.5 text-[10px] font-bold font-subtitle uppercase tracking-wider text-gold-bright sm:inline md:hidden lg:inline">
                   Thân phận
                 </span>
                 <span className="truncate font-display text-lg font-bold text-ink">
@@ -178,7 +178,7 @@ export function DeskScreen({
                 role="status"
                 className="flex flex-1 flex-col items-center justify-center gap-3 px-4 py-12 text-center"
               >
-                <span className="seal-stamp px-3 py-1 text-xs font-bold uppercase tracking-wider">
+                <span className="seal-stamp px-3 py-1 text-xs font-bold font-subtitle uppercase tracking-wider">
                   Biến cố bất ngờ!
                 </span>
                 <p className="max-w-sm font-serif text-[15px] leading-relaxed text-ink">
@@ -195,11 +195,11 @@ export function DeskScreen({
                   <>
                     <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2.5">
-                        <span className="bg-jade px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-gold-bright">
+                        <span className="bg-jade px-2.5 py-0.5 text-[11px] font-bold font-subtitle uppercase tracking-wider text-gold-bright">
                           {question.stepLabel}
                         </span>
                         {question.locked ? (
-                          <span className="seal-stamp px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+                          <span className="seal-stamp px-2.5 py-0.5 text-[10px] font-bold font-subtitle uppercase tracking-wider">
                             [HỆ THỐNG BẮT BUỘC CHỌN]
                           </span>
                         ) : null}
@@ -230,7 +230,7 @@ export function DeskScreen({
           <section aria-labelledby="npc-heading">
             <h2
               id="npc-heading"
-              className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-gold-bright"
+              className="mb-2.5 text-[11px] font-bold font-subtitle uppercase tracking-[0.16em] text-gold-bright"
             >
               Ngọc Bội 5 Nhân Chứng (Đã ẩn vai bạn)
             </h2>
@@ -257,7 +257,7 @@ export function DeskScreen({
             <div className="mb-2.5 flex items-center justify-between gap-2">
               <h2
                 id="clue-heading"
-                className="text-[11px] font-bold uppercase tracking-[0.16em] text-gold-bright"
+                className="text-[11px] font-bold font-subtitle uppercase tracking-[0.16em] text-gold-bright"
               >
                 Chiếu Vật Chứng Mật (A–H)
               </h2>
@@ -288,7 +288,7 @@ export function DeskScreen({
                       {clue.id}
                     </span>
                     {clue.isMine && clue.unlocked ? (
-                      <span className="text-[10px] font-bold uppercase tracking-tight text-vermilion">
+                      <span className="text-[10px] font-bold font-subtitle uppercase tracking-tight text-vermilion">
                         Của bạn
                       </span>
                     ) : null}
@@ -308,7 +308,7 @@ export function DeskScreen({
             <div className="mb-2.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
               <h2
                 id="trap-heading"
-                className="text-[11px] font-bold uppercase tracking-[0.14em] text-rose"
+                className="text-[11px] font-bold font-subtitle uppercase tracking-[0.14em] text-rose"
               >
                 Góc Phải · Mật Thư Chưa Kiểm Chứng
               </h2>

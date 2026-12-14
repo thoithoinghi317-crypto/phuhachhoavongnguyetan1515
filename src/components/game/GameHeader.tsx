@@ -28,7 +28,7 @@ export function GameHeader({ guestName, timer, onRules, onLeaderboard }: Props) 
           <p className="truncate font-display text-lg font-bold tracking-wide text-gold-bright sm:text-xl">
             Huyết Án Đêm Vọng Nguyệt
           </p>
-          <p className="hidden truncate text-[10px] uppercase tracking-[0.18em] text-mist sm:block">
+          <p className="hidden truncate text-[10px] font-subtitle uppercase tracking-[0.18em] text-mist sm:block">
             Khang Ninh Năm 18 · Trường Lạc Cung · Mật Án Chơi Đơn
           </p>
         </div>
@@ -76,7 +76,7 @@ export function GameHeader({ guestName, timer, onRules, onLeaderboard }: Props) 
             </span>
           </div>
           <div className="min-w-0 leading-tight">
-            <div className="hidden text-[9px] uppercase tracking-widest text-gold md:block">
+            <div className="hidden text-[9px] font-subtitle uppercase tracking-widest text-gold md:block">
               La Bàn Nguyệt Thực
             </div>
             <div className="truncate text-xs font-semibold text-silk sm:text-sm md:text-xs">

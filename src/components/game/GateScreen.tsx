@@ -45,7 +45,7 @@ export function GateScreen({ initialName, onStart, onLeaderboard }: Props) {
           </div>
 
           <div className="space-y-2 text-center">
-            <span className="seal-stamp inline-block px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.2em]">
+            <span className="seal-stamp inline-block px-2.5 py-0.5 text-[10px] font-bold font-subtitle uppercase tracking-[0.2em]">
               Mật Chỉ Hoàng Thành
             </span>
             <h1 className="pt-1 font-display text-4xl font-bold leading-none text-ink sm:text-5xl">
@@ -63,7 +63,7 @@ export function GateScreen({ initialName, onStart, onLeaderboard }: Props) {
             <div>
               <label
                 htmlFor="nickname-input"
-                className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-sepia"
+                className="mb-1 block text-[11px] font-bold font-subtitle uppercase tracking-wider text-sepia"
               >
                 Ký tên Bút danh Khách (Tối đa 16 ký tự)
               </label>

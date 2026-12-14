@@ -32,13 +32,13 @@ export function CardsScreen({ pending, error, retryAt, onEnter }: Props) {
     <main className="flex flex-1 flex-col items-center justify-center overflow-y-auto p-4 sm:p-6">
       <div className="w-full max-w-6xl">
         <div className="mb-5 text-center">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-gold">
+          <span className="text-[11px] font-semibold font-subtitle uppercase tracking-[0.22em] text-gold">
             Giai Đoạn I · Rút Lệnh Bài Nhập Vai
           </span>
           <h1 className="mt-1 font-display text-3xl font-bold text-gold-bright sm:text-4xl">
             Chọn Một Lệnh Bài Trên Xà Ngang
           </h1>
-          <p className="mt-1 text-xs text-mist sm:text-sm">
+          <p className="mt-1 font-subtitle text-xs text-mist sm:text-sm">
             Năm nhân vật còn lại sẽ thành nhân chứng Ngọc Bội trên chiếu trúc điều tra. Phe ẩn tuyệt
             đối giữ kín.
           </p>
@@ -88,7 +88,7 @@ export function CardsScreen({ pending, error, retryAt, onEnter }: Props) {
                     <RoleGlyph role={role} className="h-6 w-6 text-vermilion" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-vermilion">
+                    <div className="text-[10px] font-bold font-subtitle uppercase tracking-[0.2em] text-vermilion">
                       Lệnh bài đã rút
                     </div>
                     <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">
@@ -96,13 +96,13 @@ export function CardsScreen({ pending, error, retryAt, onEnter }: Props) {
                     </h2>
                   </div>
                 </div>
-                <span className="seal-stamp self-start px-3 py-1 text-[11px] font-bold uppercase tracking-wider sm:self-center">
+                <span className="seal-stamp self-start px-3 py-1 text-[11px] font-bold font-subtitle uppercase tracking-wider sm:self-center">
                   Phe Ẩn: Niêm Phong
                 </span>
               </div>
 
               <div className="mt-4">
-                <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-sepia">
+                <div className="mb-1.5 text-[11px] font-bold font-subtitle uppercase tracking-wider text-sepia">
                   Ký ức riêng đêm Trung Thu
                 </div>
                 <p className="font-serif text-sm leading-relaxed text-ink sm:text-base">

@@ -46,12 +46,12 @@ export function EndScreen({ result, onLeaderboard, onPlayAgain }: Props) {
 
           <div className="flex items-center justify-around border border-wood/45 bg-silk-aged/80 p-4">
             <div>
-              <div className="text-[11px] uppercase tracking-wider text-sepia">Điểm giải mã</div>
+              <div className="text-[11px] font-subtitle uppercase tracking-wider text-sepia">Điểm giải mã</div>
               <div className="font-mono text-2xl font-bold text-ink">{result.score} / 100</div>
             </div>
             {result.win && result.rank ? (
               <div className="border-l border-wood/40 pl-6">
-                <div className="text-[11px] uppercase tracking-wider text-sepia">Xếp hạng</div>
+                <div className="text-[11px] font-subtitle uppercase tracking-wider text-sepia">Xếp hạng</div>
                 <div className="font-display text-3xl font-bold text-vermilion">{result.rank}</div>
               </div>
             ) : null}
