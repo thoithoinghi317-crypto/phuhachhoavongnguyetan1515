@@ -1,7 +1,7 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, LockKeyhole } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ROLES, type PublicRole } from "@/lib/game/content";
-import { RoleGlyph, RoleVignette } from "./RoleArt";
+import { RoleGlyph } from "./RoleArt";
 
 type Props = {
   pending: boolean;
@@ -39,8 +39,7 @@ export function CardsScreen({ pending, error, retryAt, onEnter }: Props) {
             Chọn Một Lệnh Bài Trên Xà Ngang
           </h1>
           <p className="mt-1 font-subtitle text-xs text-mist sm:text-sm">
-            Năm nhân vật còn lại sẽ thành nhân chứng Ngọc Bội trên chiếu trúc điều tra. Phe ẩn tuyệt
-            đối giữ kín.
+            Các lệnh bài đều úp kín. Chọn một thẻ để biết thân phận của bạn; phe ẩn vẫn được niêm phong.
           </p>
         </div>
 
@@ -48,11 +47,16 @@ export function CardsScreen({ pending, error, retryAt, onEnter }: Props) {
           <>
             <div className="wood-beam mx-4 hidden h-3.5 rounded-full border border-gold/45 shadow-xl lg:block" />
             <div className="grid grid-cols-2 gap-4 px-2 sm:grid-cols-3 lg:grid-cols-6 lg:gap-3 lg:px-6">
-              {ROLES.map((r, idx) => (
+              {ROLES.map((_, idx) => (
                 <button
-                  key={r.roleId}
+                  key={idx}
                   type="button"
-                  onClick={() => setRole(r)}
+                  aria-label={`Rút lệnh bài ${idx + 1}`}
+                  onClick={() => {
+                    // Draw only after the click: no role is tied to a visible card position.
+                    const drawn = ROLES[Math.floor(Math.random() * ROLES.length)];
+                    if (drawn) setRole(drawn);
+                  }}
                   className={`tally-hang group flex cursor-pointer flex-col items-center focus:outline-hidden ${DROPS[idx] ?? ""}`}
                 >
                   <span className="hidden h-6 w-0.5 bg-vermilion lg:block" />
@@ -61,15 +65,17 @@ export function CardsScreen({ pending, error, retryAt, onEnter }: Props) {
                     <span className="block font-mono text-[10px] font-bold text-vermilion">
                       LỆNH BÀI 0{idx + 1}
                     </span>
-                    <span className="my-1.5 block">
-                      <RoleVignette role={r} />
+                    <span className="my-3 flex h-28 items-center justify-center rounded-lg border border-gold/55 bg-jade sm:h-36">
+                      <span className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-gold/70 text-gold">
+                        <LockKeyhole className="h-7 w-7" aria-hidden="true" />
+                      </span>
                     </span>
                     <span className="block border-t border-wood/35 pt-2">
                       <span className="block font-display text-base font-bold leading-tight text-ink">
-                        {r.shortTitle}
+                        Thân Phận Niêm Phong
                       </span>
                       <span className="mt-0.5 block text-[10px] text-sepia group-hover:text-vermilion">
-                        Rút thẻ nhập vai
+                        Chạm để rút thẻ
                       </span>
                     </span>
                   </span>
