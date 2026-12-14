@@ -26,7 +26,7 @@ export function GameHeader({ guestName, timer, onRules, onLeaderboard }: Props) 
         {/* During play a phone gives the title's room to the countdown. */}
         <div className={`min-w-0 ${timer ? "hidden lg:block" : ""}`}>
           <p className="truncate font-display text-lg font-bold tracking-wide text-gold-bright sm:text-xl">
-            Huyết Án Đêm Vọng Nguyệt
+            PHỦ HÁCH HÒA CHI ÁN
           </p>
           <p className="hidden truncate text-[10px] font-subtitle uppercase tracking-[0.18em] text-mist sm:block">
             Khang Ninh Năm 18 · Trường Lạc Cung · Mật Án Chơi Đơn
