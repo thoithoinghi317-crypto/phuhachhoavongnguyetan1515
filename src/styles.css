@@ -28,10 +28,11 @@
  */
 
 @theme {
-  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+  --font-sans: "Niramit", system-ui, sans-serif;
   --font-display: "iCiel BC Downtown", "Cormorant Garamond", Georgia, serif;
-  --font-serif: "Noto Serif", Georgia, serif;
-  --font-subtitle: "Zalando Sans SemiExpanded", "Be Vietnam Pro", system-ui, sans-serif;
+  /* Story text shares the content font; the token stays so reading text can diverge again. */
+  --font-serif: "Niramit", system-ui, sans-serif;
+  --font-subtitle: "Zalando Sans SemiExpanded", "Niramit", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
