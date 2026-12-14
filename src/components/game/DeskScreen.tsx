@@ -293,7 +293,7 @@ export function DeskScreen({
                       </span>
                     ) : null}
                   </span>
-                  <span className="line-clamp-2 font-display text-[15px] font-bold leading-tight md:text-[13px]">
+                  <span className="line-clamp-2 font-display text-lg font-bold leading-tight tracking-wide md:text-base">
                     {clue.title}
                   </span>
                   <span className="text-[11px] opacity-80 md:text-[10px]">
