@@ -213,7 +213,7 @@ function Index() {
       title: "Luật Án — Huyết Án Đêm Vọng Nguyệt",
       tag: "Chế độ Chơi Đơn",
       body: (
-        <ul className="list-disc space-y-2 pl-4 text-xs">
+        <ul className="list-disc space-y-2 pl-4 text-sm">
           <li>
             Chọn 1 trong 6 lệnh bài nhân vật; 5 nhân vật còn lại thành nhân chứng Ngọc Bội. Phe ẩn
             giữ kín hoàn toàn.
@@ -244,7 +244,7 @@ function Index() {
       tag: "Hồ sơ chung hiện trường",
       body: (
         <>
-          <div className="border border-wood/55 bg-silk-aged p-3.5 text-xs leading-relaxed">
+          <div className="border border-wood/55 bg-silk-aged p-3.5 text-sm leading-relaxed">
             <strong className="text-vermilion">Kết luận Ngỗ tác:</strong> Thái Hậu không trúng độc
             qua đường miệng (ngân châm thử trà không đổi màu). Đầu ngón tay cái bên phải có vết xước
             rướm máu nhỏ thâm tím. Trúng kịch độc <em>Hàn Tinh Thảo</em> ngấm qua vết thương hở, kết
@@ -256,7 +256,7 @@ function Index() {
                 <span className="w-12 shrink-0 font-mono text-xs font-bold text-vermilion">
                   {t.time}
                 </span>
-                <span className="text-xs">{t.text}</span>
+                <span className="text-sm">{t.text}</span>
               </li>
             ))}
           </ul>
@@ -265,7 +265,12 @@ function Index() {
     });
 
   return (
-    <div className="flex min-h-screen flex-col lg:h-screen lg:overflow-hidden">
+    <div
+      className={`flex flex-col ${
+        // The desk fills the screen exactly so the clock and the confirm bar never scroll away.
+        screen === "desk" ? "h-dvh overflow-hidden" : "min-h-dvh lg:h-dvh lg:overflow-hidden"
+      }`}
+    >
       <GameHeader
         guestName={shownName}
         timer={
@@ -366,6 +371,7 @@ function Index() {
         onClose={() => setDetail(null)}
         title={detail?.title ?? ""}
         tag={detail?.tag}
+        timer={question && !paused ? { sec: remainingSec, urgent: remainingSec <= 5 } : null}
       >
         {detail?.body}
       </ScrollDialog>

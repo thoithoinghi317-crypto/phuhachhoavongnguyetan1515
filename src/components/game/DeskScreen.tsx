@@ -1,5 +1,5 @@
-import { Clock, Lock, PackageOpen, Stamp } from "lucide-react";
-import { useState } from "react";
+import { Clock, LayoutGrid, Lock, PackageOpen, ScrollText, Stamp } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import {
   ROLES,
   TRAP_TITLES,
@@ -24,16 +24,21 @@ type Props = {
   onOpenTimeline: () => void;
 };
 
+type Tab = "case" | "mat";
+
 const TILTS = ["-1.5deg", "1deg", "-1deg", "1.5deg", "1deg", "-1.5deg", "1.2deg", "-0.8deg"];
 const TRAP_ICONS = { 1: Lock, 2: PackageOpen } as const;
 
+/** The scrolling question plus a confirm bar that never scrolls out of reach. */
 function QuestionBody({
   question,
   pending,
+  intro,
   onAnswer,
 }: {
   question: PublicQuestion;
   pending: boolean;
+  intro: ReactNode;
   onAnswer: (optionIndex: number) => void;
 }) {
   const [selected, setSelected] = useState<number | null>(null);
@@ -42,11 +47,12 @@ function QuestionBody({
 
   return (
     <>
-      <div className="flex-1">
+      <div className="custom-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3 sm:px-6 sm:py-4">
+        {intro}
         <h1 className="font-display text-2xl font-bold leading-tight text-ink sm:text-3xl">
           {question.title}
         </h1>
-        <p className="drop-cap mt-2 font-serif text-sm leading-relaxed text-ink sm:text-[15px]">
+        <p className="drop-cap mt-2 font-serif text-[15px] leading-relaxed text-ink md:text-base">
           {question.prompt}
         </p>
         <div className="mt-4 space-y-2.5">
@@ -57,24 +63,28 @@ function QuestionBody({
               aria-pressed={selected === idx}
               disabled={pending}
               onClick={() => setSelected(idx)}
-              className="bamboo-option grid w-full grid-cols-[auto_minmax(0,1fr)] items-start gap-3 p-3 text-left"
+              className="bamboo-option grid min-h-12 w-full grid-cols-[auto_minmax(0,1fr)] items-start gap-3 p-3.5 text-left"
             >
-              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-sm bg-jade font-mono text-xs font-bold text-gold-bright">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm bg-jade font-mono text-sm font-bold text-gold-bright">
                 {label(idx)}
               </span>
-              <span className="font-serif text-xs leading-relaxed text-ink sm:text-sm">{text}</span>
+              <span className="font-serif text-sm leading-relaxed text-ink md:text-[15px]">
+                {text}
+              </span>
             </button>
           ))}
         </div>
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-3 border-t border-wood/35 pt-3">
-        <span className="text-[11px] italic text-sepia">Án đã hạ bút không thể hồi tố.</span>
+      <div className="grid shrink-0 grid-cols-1 items-center gap-3 border-t border-wood/40 bg-silk-aged px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:px-6">
+        <span className="hidden text-xs italic text-sepia sm:block">
+          Án đã hạ bút không thể hồi tố.
+        </span>
         <button
           type="button"
           disabled={selected === null || pending}
           onClick={() => selected !== null && onAnswer(selected)}
-          className="flex shrink-0 items-center gap-2 bg-vermilion px-6 py-2.5 text-xs font-bold text-silk shadow transition hover:bg-vermilion-deep disabled:cursor-not-allowed disabled:opacity-35 sm:text-sm"
+          className="flex min-h-12 w-full items-center justify-center gap-2 bg-vermilion px-6 py-2.5 text-sm font-bold text-silk shadow-sm transition hover:bg-vermilion-deep disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-11 sm:w-auto"
         >
           <Stamp className="h-4 w-4" aria-hidden="true" />
           Đóng Triện Xác Nhận
@@ -100,24 +110,42 @@ export function DeskScreen({
   const npcs = ROLES.filter((r) => r.roleId !== view.roleId);
   const unlockedCount = view.clues.filter((c) => c.unlocked).length;
 
+  // Phones show one panel at a time; every new question brings the scroll back in front.
+  const [picked, setPicked] = useState<{ questionId: string; tab: Tab }>({
+    questionId: question.id,
+    tab: "case",
+  });
+  const tab: Tab = picked.questionId === question.id ? picked.tab : "case";
+  const [seenClues, setSeenClues] = useState(0);
+  const hasNewClues = unlockedCount > seenClues;
+  const showTab = (next: Tab) => {
+    setPicked({ questionId: question.id, tab: next });
+    if (next === "mat") setSeenClues(unlockedCount);
+  };
+
   return (
-    <main className="flex min-h-0 flex-1 flex-col overflow-y-auto p-3 sm:p-4 lg:overflow-hidden lg:p-5">
-      <div className="mx-auto grid min-h-0 w-full max-w-7xl flex-1 grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
+    <main className="flex min-h-0 flex-1 flex-col">
+      <div className="mx-auto grid min-h-0 w-full max-w-7xl flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] gap-4 p-3 sm:p-4 md:grid-cols-12 lg:p-5">
         {/* Imperial scroll: the question */}
-        <div className="flex min-h-0 flex-col lg:col-span-7">
+        <div
+          className={`min-h-0 flex-col md:col-span-7 md:flex ${tab === "case" ? "flex" : "hidden"}`}
+        >
           <div className="scroll-roller shrink-0" />
-          <div className="ruled-silk-paper custom-scroll flex min-h-0 flex-1 flex-col overflow-y-auto p-4 sm:p-6">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-wood/35 pb-3">
+          <div className="ruled-silk-paper flex min-h-0 flex-1 flex-col overflow-hidden">
+            <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-wood/35 bg-silk-aged/60 px-4 py-2.5 sm:px-6">
               <div className="flex min-w-0 items-center gap-2">
-                <span className="shrink-0 bg-ink px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gold-bright">
+                <span className="hidden shrink-0 bg-ink px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gold-bright sm:inline md:hidden lg:inline">
                   Thân phận
                 </span>
                 <span className="truncate font-display text-lg font-bold text-ink">
                   {role.title}
                 </span>
               </div>
-              <div className="flex items-center gap-2">
-                <ol className="flex items-center gap-1" aria-label={`Câu lớn ${view.bigIndex} trên 5`}>
+              <div className="flex shrink-0 items-center gap-2">
+                <ol
+                  className="flex items-center gap-1"
+                  aria-label={`Câu lớn ${view.bigIndex} trên 5`}
+                >
                   {[1, 2, 3, 4, 5].map((i) => (
                     <li
                       key={i}
@@ -136,10 +164,11 @@ export function DeskScreen({
                 <button
                   type="button"
                   onClick={onOpenTimeline}
-                  className="flex items-center gap-1 border border-wood/50 bg-silk-aged px-2.5 py-1 text-[11px] font-bold text-ink transition hover:bg-silk-deep"
+                  aria-label="Ngỗ Tác & Giờ"
+                  className="flex min-h-9 items-center gap-1.5 border border-wood/50 bg-silk px-2.5 text-xs font-bold text-ink transition hover:bg-silk-deep"
                 >
-                  <Clock className="h-3 w-3 text-vermilion" aria-hidden="true" />
-                  Ngỗ Tác &amp; Giờ
+                  <Clock className="h-3.5 w-3.5 text-vermilion" aria-hidden="true" />
+                  <span className="hidden min-[420px]:inline md:hidden lg:inline">Ngỗ Tác &amp; Giờ</span>
                 </button>
               </div>
             </div>
@@ -147,55 +176,61 @@ export function DeskScreen({
             {paused ? (
               <div
                 role="status"
-                className="flex flex-1 flex-col items-center justify-center gap-2 py-12 text-center"
+                className="flex flex-1 flex-col items-center justify-center gap-3 px-4 py-12 text-center"
               >
                 <span className="seal-stamp px-3 py-1 text-xs font-bold uppercase tracking-wider">
                   Biến cố bất ngờ!
                 </span>
-                <p className="max-w-sm font-serif text-sm text-ink">
+                <p className="max-w-sm font-serif text-[15px] leading-relaxed text-ink">
                   Bạn gặp biến cố bất ngờ và bị thương nhẹ, hãy tiếp tục cẩn trọng!
                 </p>
               </div>
             ) : (
-              <>
-                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="bg-jade px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-gold-bright">
-                      {question.stepLabel}
-                    </span>
-                    {question.locked ? (
-                      <span className="seal-stamp px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider">
-                        [HỆ THỐNG BẮT BUỘC CHỌN]
+              <QuestionBody
+                key={question.id}
+                question={question}
+                pending={pending}
+                onAnswer={onAnswer}
+                intro={
+                  <>
+                    <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <span className="bg-jade px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-gold-bright">
+                          {question.stepLabel}
+                        </span>
+                        {question.locked ? (
+                          <span className="seal-stamp px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+                            [HỆ THỐNG BẮT BUỘC CHỌN]
+                          </span>
+                        ) : null}
+                      </div>
+                      <span className="font-mono text-xs font-bold text-vermilion">
+                        {question.timer}s {question.type === "BIG" ? "suy luận" : "sinh tồn"}
                       </span>
+                    </div>
+                    {error ? (
+                      <p role="alert" className="mb-2 text-sm font-semibold text-vermilion">
+                        {error}
+                      </p>
                     ) : null}
-                  </div>
-                  <span className="font-mono text-xs font-bold text-vermilion">
-                    {question.timer}s {question.type === "BIG" ? "suy luận" : "sinh tồn"}
-                  </span>
-                </div>
-                {error ? (
-                  <p role="alert" className="mb-2 text-xs font-semibold text-vermilion">
-                    {error}
-                  </p>
-                ) : null}
-                <QuestionBody
-                  key={question.id}
-                  question={question}
-                  pending={pending}
-                  onAnswer={onAnswer}
-                />
-              </>
+                  </>
+                }
+              />
             )}
           </div>
           <div className="scroll-roller shrink-0" />
         </div>
 
         {/* Bamboo mat: witnesses, evidence, sealed traps */}
-        <div className="bamboo-mat custom-scroll relative flex min-h-0 flex-col justify-between gap-3 overflow-y-auto rounded-xl p-4 lg:col-span-5">
+        <div
+          className={`bamboo-mat custom-scroll relative min-h-0 flex-col gap-5 overflow-y-auto overscroll-contain rounded-xl p-4 md:col-span-5 md:flex md:justify-between md:gap-4 ${
+            tab === "mat" ? "flex" : "hidden"
+          }`}
+        >
           <section aria-labelledby="npc-heading">
             <h2
               id="npc-heading"
-              className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-gold-bright"
+              className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-gold-bright"
             >
               Ngọc Bội 5 Nhân Chứng (Đã ẩn vai bạn)
             </h2>
@@ -205,12 +240,12 @@ export function DeskScreen({
                   key={npc.roleId}
                   type="button"
                   onClick={() => onOpenNpc(npc)}
-                  className="group flex cursor-pointer flex-col items-center gap-1"
+                  className="group flex cursor-pointer flex-col items-center gap-1.5"
                 >
-                  <span className="jade-medallion flex h-11 w-11 items-center justify-center rounded-full">
-                    <RoleGlyph role={npc} className="h-4 w-4 text-gold-bright" />
+                  <span className="jade-medallion flex h-12 w-12 items-center justify-center rounded-full">
+                    <RoleGlyph role={npc} className="h-5 w-5 text-gold-bright" />
                   </span>
-                  <span className="line-clamp-2 text-center text-[10px] font-medium leading-tight text-gold-bright/90 group-hover:text-silk">
+                  <span className="line-clamp-2 text-center text-[11px] font-medium leading-tight text-gold-bright/90 group-hover:text-silk">
                     {npc.shortTitle}
                   </span>
                 </button>
@@ -218,19 +253,19 @@ export function DeskScreen({
             </div>
           </section>
 
-          <section aria-labelledby="clue-heading" className="flex flex-1 flex-col justify-center">
-            <div className="mb-2 flex items-center justify-between">
+          <section aria-labelledby="clue-heading" className="flex flex-col justify-center md:flex-1">
+            <div className="mb-2.5 flex items-center justify-between gap-2">
               <h2
                 id="clue-heading"
-                className="text-[10px] font-bold uppercase tracking-[0.18em] text-gold-bright"
+                className="text-[11px] font-bold uppercase tracking-[0.16em] text-gold-bright"
               >
                 Chiếu Vật Chứng Mật (A–H)
               </h2>
-              <span className="font-mono text-[11px] text-gold">
+              <span className="shrink-0 font-mono text-xs text-gold">
                 {unlockedCount} / {view.clues.length} đã mở
               </span>
             </div>
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-2 md:gap-2.5 xl:grid-cols-4">
               {view.clues.map((clue, idx) => (
                 <button
                   key={clue.id}
@@ -238,7 +273,7 @@ export function DeskScreen({
                   disabled={!clue.unlocked}
                   onClick={() => onOpenClue(clue)}
                   style={clue.unlocked ? { transform: `rotate(${TILTS[idx] ?? "0deg"})` } : undefined}
-                  className={`relative flex flex-col justify-between gap-1.5 rounded-sm p-2.5 text-left ${
+                  className={`relative flex min-h-24 flex-col justify-between gap-1.5 rounded-sm p-3 text-left md:min-h-20 md:p-2.5 ${
                     clue.unlocked
                       ? `evidence-token ${clue.isMine ? "ring-2 ring-vermilion" : ""}`
                       : "evidence-locked cursor-not-allowed"
@@ -246,22 +281,22 @@ export function DeskScreen({
                 >
                   <span className="flex items-center justify-between gap-1">
                     <span
-                      className={`flex h-5 w-5 items-center justify-center rounded-full font-mono text-[10px] font-bold ${
+                      className={`flex h-6 w-6 items-center justify-center rounded-full font-mono text-xs font-bold ${
                         clue.unlocked ? "bg-vermilion text-silk" : "bg-lacquer text-mist"
                       }`}
                     >
                       {clue.id}
                     </span>
                     {clue.isMine && clue.unlocked ? (
-                      <span className="text-[9px] font-bold uppercase tracking-tighter text-vermilion">
+                      <span className="text-[10px] font-bold uppercase tracking-tight text-vermilion">
                         Của bạn
                       </span>
                     ) : null}
                   </span>
-                  <span className="line-clamp-2 font-display text-[11px] font-bold leading-tight">
+                  <span className="line-clamp-2 font-display text-[15px] font-bold leading-tight md:text-[13px]">
                     {clue.title}
                   </span>
-                  <span className="text-[9px] opacity-75">
+                  <span className="text-[11px] opacity-80 md:text-[10px]">
                     {clue.unlocked ? "Soi vật chứng" : `Mở sau Câu ${clue.unlockStep}`}
                   </span>
                 </button>
@@ -269,17 +304,17 @@ export function DeskScreen({
             </div>
           </section>
 
-          <section aria-labelledby="trap-heading" className="border-t border-gold/25 pt-2">
-            <div className="mb-2 flex items-center justify-between gap-2">
+          <section aria-labelledby="trap-heading" className="border-t border-gold/25 pt-3">
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
               <h2
                 id="trap-heading"
-                className="text-[10px] font-bold uppercase tracking-[0.16em] text-rose"
+                className="text-[11px] font-bold uppercase tracking-[0.14em] text-rose"
               >
                 Góc Phải · Mật Thư Chưa Kiểm Chứng
               </h2>
-              <span className="text-[10px] italic text-mist">Chưa qua kiểm chứng Ngỗ tác</span>
+              <span className="text-[11px] italic text-mist">Chưa qua kiểm chứng Ngỗ tác</span>
             </div>
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-1 xl:grid-cols-2">
               {([1, 2] as const).map((id) => {
                 const opened = view.trapsOpened.includes(id);
                 const Icon = TRAP_ICONS[id];
@@ -289,20 +324,20 @@ export function DeskScreen({
                     type="button"
                     disabled={opened || pending}
                     onClick={() => onTrap(id)}
-                    className={`trap-envelope grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg p-2.5 text-left ${
+                    className={`trap-envelope grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg p-3 text-left ${
                       opened ? "opacity-50" : ""
                     }`}
                   >
                     <span className="min-w-0">
-                      <span className="block truncate text-xs font-bold text-silk">
+                      <span className="line-clamp-2 text-[13px] font-bold leading-snug text-silk">
                         {TRAP_TITLES[id]}
                       </span>
-                      <span className="block text-[10px] text-rose">
+                      <span className="block text-[11px] text-rose">
                         {opened ? "Đã mở niêm phong" : "Mở niêm phong mật"}
                       </span>
                     </span>
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-gold-bright/50 bg-vermilion">
-                      <Icon className="h-3.5 w-3.5 text-silk" aria-hidden="true" />
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gold-bright/50 bg-vermilion">
+                      <Icon className="h-4 w-4 text-silk" aria-hidden="true" />
                     </span>
                   </button>
                 );
@@ -311,6 +346,46 @@ export function DeskScreen({
           </section>
         </div>
       </div>
+
+      {/* Phone-only switch between the scroll and the mat; wider screens show both. */}
+      <nav
+        aria-label="Chuyển bàn phá án"
+        className="grid shrink-0 grid-cols-2 border-t border-gold/30 bg-lacquer pb-[env(safe-area-inset-bottom)] md:hidden"
+      >
+        {(
+          [
+            { id: "case", label: "Tấu chương", Icon: ScrollText },
+            { id: "mat", label: "Vật chứng", Icon: LayoutGrid },
+          ] as const
+        ).map(({ id, label, Icon }) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={tab === id}
+            onClick={() => showTab(id)}
+            className={`relative flex min-h-14 items-center justify-center gap-2 text-sm font-semibold transition ${
+              tab === id ? "bg-jade text-gold-bright" : "text-mist"
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className={`absolute inset-x-6 top-0 h-0.5 ${tab === id ? "bg-gold-bright" : "bg-transparent"}`}
+            />
+            <Icon className="h-4 w-4" aria-hidden="true" />
+            {label}
+            {id === "mat" ? (
+              <span
+                className={`rounded-full px-2 py-0.5 font-mono text-[11px] font-bold ${
+                  hasNewClues ? "bg-vermilion text-silk" : "bg-jade-light text-gold-bright"
+                }`}
+              >
+                {unlockedCount}/{view.clues.length}
+                {hasNewClues ? <span className="sr-only"> — có vật chứng mới</span> : null}
+              </span>
+            ) : null}
+          </button>
+        ))}
+      </nav>
     </main>
   );
 }

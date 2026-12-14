@@ -40,3 +40,4 @@ use the editor.
 - Rule changes get a case in `src/test/game-rules.test.ts`.
 - Colors are oklch tokens in `src/styles.css` (`bg-silk`, `text-ink`, `border-wood`, ...); components never use hex or arbitrary color classes.
 - The share image is a Lovable asset whose URL is made absolute in the `/` loader via `getSiteOrigin`. Why: public storage buckets are blocked in this workspace and crawlers need absolute `og:image` URLs.
+- The desk screen fills the viewport exactly (`h-dvh`, panels scroll inside); below `md` the question scroll and the evidence mat are two tabs, from `md` up they sit side by side. The countdown stays in the sticky header and in any open `ScrollDialog`. Why: the clock and the confirm bar must never scroll out of sight.
