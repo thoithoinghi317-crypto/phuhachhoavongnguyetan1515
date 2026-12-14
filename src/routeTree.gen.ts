@@ -10,33 +10,53 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as XemThuIndexRouteImport } from './routes/xem-thu.index'
+import { Route as XemThuKhungRouteImport } from './routes/xem-thu.khung'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const XemThuIndexRoute = XemThuIndexRouteImport.update({
+  id: '/xem-thu/',
+  path: '/xem-thu/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const XemThuKhungRoute = XemThuKhungRouteImport.update({
+  id: '/xem-thu/khung',
+  path: '/xem-thu/khung',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/xem-thu/khung': typeof XemThuKhungRoute
+  '/xem-thu/': typeof XemThuIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/xem-thu/khung': typeof XemThuKhungRoute
+  '/xem-thu': typeof XemThuIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/xem-thu/khung': typeof XemThuKhungRoute
+  '/xem-thu/': typeof XemThuIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/xem-thu/khung' | '/xem-thu/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/xem-thu/khung' | '/xem-thu'
+  id: '__root__' | '/' | '/xem-thu/khung' | '/xem-thu/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  XemThuKhungRoute: typeof XemThuKhungRoute
+  XemThuIndexRoute: typeof XemThuIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +68,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/xem-thu/': {
+      id: '/xem-thu/'
+      path: '/xem-thu'
+      fullPath: '/xem-thu/'
+      preLoaderRoute: typeof XemThuIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/xem-thu/khung': {
+      id: '/xem-thu/khung'
+      path: '/xem-thu/khung'
+      fullPath: '/xem-thu/khung'
+      preLoaderRoute: typeof XemThuKhungRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  XemThuKhungRoute: XemThuKhungRoute,
+  XemThuIndexRoute: XemThuIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
