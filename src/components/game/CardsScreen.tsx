@@ -1,6 +1,6 @@
 import { ArrowRight, LockKeyhole } from "lucide-react";
 import { useEffect, useState } from "react";
-import { ROLES, type PublicRole } from "@/lib/game/content";
+import { ROLES, shuffleRoleCards, type PublicRole } from "@/lib/game/content";
 import { RoleGlyph } from "./RoleArt";
 
 type Props = {
@@ -15,7 +15,12 @@ const DROPS = ["lg:mt-0", "lg:mt-5", "lg:mt-2", "lg:mt-6", "lg:mt-1", "lg:mt-4"]
 
 export function CardsScreen({ pending, error, retryAt, onEnter }: Props) {
   const [role, setRole] = useState<PublicRole | null>(null);
+  const [deck, setDeck] = useState<PublicRole[] | null>(null);
   const [waitSec, setWaitSec] = useState(0);
+
+  useEffect(() => {
+    setDeck(shuffleRoleCards());
+  }, []);
 
   useEffect(() => {
     if (retryAt === null) {
@@ -39,7 +44,8 @@ export function CardsScreen({ pending, error, retryAt, onEnter }: Props) {
             Chọn Một Lệnh Bài Trên Xà Ngang
           </h1>
           <p className="mt-1 font-subtitle text-xs text-mist sm:text-sm">
-            Các lệnh bài đều úp kín. Chọn một thẻ để biết thân phận của bạn; phe ẩn vẫn được niêm phong.
+            Sáu lệnh bài được xáo ngẫu nhiên mỗi lượt và đều úp kín. Chọn một thẻ để biết thân phận
+            của bạn; phe ẩn vẫn được niêm phong.
           </p>
         </div>
 
@@ -52,9 +58,9 @@ export function CardsScreen({ pending, error, retryAt, onEnter }: Props) {
                   key={idx}
                   type="button"
                   aria-label={`Rút lệnh bài ${idx + 1}`}
+                  disabled={deck === null}
                   onClick={() => {
-                    // Draw only after the click: no role is tied to a visible card position.
-                    const drawn = ROLES[Math.floor(Math.random() * ROLES.length)];
+                    const drawn = deck?.[idx];
                     if (drawn) setRole(drawn);
                   }}
                   className={`tally-hang group flex cursor-pointer flex-col items-center focus:outline-hidden ${DROPS[idx] ?? ""}`}

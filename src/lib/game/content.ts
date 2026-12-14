@@ -105,6 +105,21 @@ export const ROLES: PublicRole[] = [
   },
 ];
 
+/** A fresh permutation: every public role appears exactly once. */
+export function shuffleRoleCards(): PublicRole[] {
+  const deck = [...ROLES];
+  for (let i = deck.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const current = deck[i];
+    const other = deck[j];
+    if (current && other) {
+      deck[i] = other;
+      deck[j] = current;
+    }
+  }
+  return deck;
+}
+
 export const TIMELINE: { time: string; text: string }[] = [
   {
     time: "19h30",
