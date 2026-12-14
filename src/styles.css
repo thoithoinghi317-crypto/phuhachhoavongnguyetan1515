@@ -11,7 +11,7 @@
 
 /*
  * Heading font supplied by the project owner (one Regular file). The weight range stops
- * the browser from faking a bold; glyphs it lacks fall back to Cormorant Garamond.
+ * the browser from faking a bold; glyphs it lacks fall back to the content font.
  */
 @font-face {
   font-family: "iCiel BC Downtown";
@@ -29,11 +29,12 @@
 
 @theme {
   --font-sans: "Niramit", system-ui, sans-serif;
-  --font-display: "iCiel BC Downtown", "Cormorant Garamond", Georgia, serif;
+  --font-display: "iCiel BC Downtown", "Niramit", system-ui, sans-serif;
   /* Story text shares the content font; the token stays so reading text can diverge again. */
   --font-serif: "Niramit", system-ui, sans-serif;
   --font-subtitle: "Zalando Sans SemiExpanded", "Niramit", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  /* Digits use the subtitle font with tabular figures (see .font-mono below); no fourth family. */
+  --font-mono: "Zalando Sans SemiExpanded", "Niramit", system-ui, sans-serif;
 }
 
 @theme inline {
@@ -406,4 +407,9 @@
   .astrolabe-ring {
     animation: none;
   }
+}
+
+/* Counters and scores: equal-width digits so numbers do not shift while they tick. */
+.font-mono {
+  font-variant-numeric: tabular-nums;
 }
