@@ -10,6 +10,8 @@ import { GateScreen } from "@/components/game/GateScreen";
 import { LeaderboardDialog } from "@/components/game/LeaderboardDialog";
 import { ScrollDialog } from "@/components/game/ScrollDialog";
 import { answerQuestion, getGameState, inspectTrap, startGame } from "@/lib/game.functions";
+import shareCover from "@/assets/share-cover.jpg.asset.json";
+import { getSiteOrigin } from "@/lib/site.functions";
 import { ROLES, TIMELINE, TRAP_TITLES, type GameView } from "@/lib/game/content";
 
 const TITLE = "Huyết Án Đêm Vọng Nguyệt — Game trinh thám cung đình";
@@ -17,16 +19,35 @@ const DESCRIPTION =
   "Rút một lệnh bài ẩn phe, soi 8 vật chứng mật và vượt 5 câu lớn lồng 5 câu sinh tồn để phá án Thái Hậu băng hà đêm Trung Thu.";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: TITLE },
-      { name: "description", content: DESCRIPTION },
-      { property: "og:title", content: TITLE },
-      { property: "og:description", content: DESCRIPTION },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  // The share image needs an absolute URL; a failed lookup just leaves the image out.
+  loader: async () => {
+    try {
+      return await getSiteOrigin();
+    } catch {
+      return { origin: null };
+    }
+  },
+  head: ({ loaderData }) => {
+    const cover = loaderData?.origin ? `${loaderData.origin}${shareCover.url}` : null;
+    return {
+      meta: [
+        { title: TITLE },
+        { name: "description", content: DESCRIPTION },
+        { property: "og:title", content: TITLE },
+        { property: "og:description", content: DESCRIPTION },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+        ...(cover
+          ? [
+              { property: "og:image", content: cover },
+              { property: "og:image:width", content: "1200" },
+              { property: "og:image:height", content: "630" },
+              { name: "twitter:image", content: cover },
+            ]
+          : []),
+      ],
+    };
+  },
   component: Index,
 });
 

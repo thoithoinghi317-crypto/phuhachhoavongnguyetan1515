@@ -1,4 +1,5 @@
 import { Award, Feather, Scroll } from "lucide-react";
+import logo from "@/assets/logo.png";
 
 type Props = {
   guestName: string | null;
@@ -15,9 +16,13 @@ export function GameHeader({ guestName, timer, onRules, onLeaderboard }: Props) 
   return (
     <header className="z-30 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-gold/30 bg-lacquer/95 px-4 backdrop-blur-md sm:px-6">
       <div className="flex min-w-0 items-center gap-3">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-vermilion bg-vermilion/15 font-display text-sm font-bold text-gold-bright">
-          án
-        </div>
+        <img
+          src={logo}
+          alt=""
+          width={36}
+          height={36}
+          className="h-9 w-9 shrink-0 rounded-md border border-gold/40"
+        />
         <div className="min-w-0">
           <p className="truncate font-display text-lg font-bold tracking-wide text-gold-bright sm:text-xl">
             Huyết Án Đêm Vọng Nguyệt

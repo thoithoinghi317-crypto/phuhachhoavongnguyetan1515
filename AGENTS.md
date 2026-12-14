@@ -39,3 +39,4 @@ use the editor.
 - New sessions are limited ad hoc to one per hashed IP per cooldown window, checked in `startSession`; raw IPs are never stored. Why: the design doc asks for it and the platform has no rate-limit primitive.
 - Rule changes get a case in `src/test/game-rules.test.ts`.
 - Colors are oklch tokens in `src/styles.css` (`bg-silk`, `text-ink`, `border-wood`, ...); components never use hex or arbitrary color classes.
+- The share image is a Lovable asset whose URL is made absolute in the `/` loader via `getSiteOrigin`. Why: public storage buckets are blocked in this workspace and crawlers need absolute `og:image` URLs.
