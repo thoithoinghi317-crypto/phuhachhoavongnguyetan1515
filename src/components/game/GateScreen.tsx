@@ -45,7 +45,7 @@ export function GateScreen({ initialName, onStart, onLeaderboard }: Props) {
           </div>
 
           <div className="space-y-2 text-center">
-            <span className="seal-stamp inline-block px-2.5 py-0.5 text-[10px] font-bold font-subtitle uppercase tracking-[0.2em]">
+            <span className="seal-plaque inline-block px-3.5 py-1 text-[10px] font-bold font-subtitle uppercase tracking-[0.2em]">
               Mật Chỉ Hoàng Thành
             </span>
             <h1 className="pt-1 font-display text-4xl font-bold leading-none text-ink sm:text-5xl">

@@ -31,7 +31,7 @@ export function ScrollDialog({ open, onClose, title, tag, subtitle, wide, timer,
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-wood/35 bg-silk-aged/60 px-4 py-3 sm:px-5 sm:py-3.5">
               <div className="min-w-0">
                 {tag ? (
-                  <span className="seal-stamp mb-1 inline-block px-2 py-0.5 text-[10px] font-bold font-subtitle uppercase tracking-wider">
+                  <span className="seal-plaque mb-1 inline-block px-3.5 py-1 text-[10px] font-bold font-subtitle uppercase tracking-wider">
                     {tag}
                   </span>
                 ) : null}

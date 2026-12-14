@@ -178,7 +178,7 @@ export function DeskScreen({
                 role="status"
                 className="flex flex-1 flex-col items-center justify-center gap-3 px-4 py-12 text-center"
               >
-                <span className="seal-stamp px-3 py-1 text-xs font-bold font-subtitle uppercase tracking-wider">
+                <span className="seal-plaque px-3.5 py-1 text-xs font-bold font-subtitle uppercase tracking-wider">
                   Biến cố bất ngờ!
                 </span>
                 <p className="max-w-sm font-serif text-[15px] leading-relaxed text-ink">
@@ -199,7 +199,7 @@ export function DeskScreen({
                           {question.stepLabel}
                         </span>
                         {question.locked ? (
-                          <span className="seal-stamp px-2.5 py-0.5 text-[10px] font-bold font-subtitle uppercase tracking-wider">
+                          <span className="seal-plaque px-3.5 py-1 text-[10px] font-bold font-subtitle uppercase tracking-wider">
                             [HỆ THỐNG BẮT BUỘC CHỌN]
                           </span>
                         ) : null}

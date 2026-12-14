@@ -96,7 +96,7 @@ export function CardsScreen({ pending, error, retryAt, onEnter }: Props) {
                     </h2>
                   </div>
                 </div>
-                <span className="seal-stamp self-start px-3 py-1 text-[11px] font-bold font-subtitle uppercase tracking-wider sm:self-center">
+                <span className="seal-plaque self-start px-3.5 py-1 text-[11px] font-bold font-subtitle uppercase tracking-wider sm:self-center">
                   Phe Ẩn: Niêm Phong
                 </span>
               </div>
