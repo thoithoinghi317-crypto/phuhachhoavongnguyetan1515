@@ -271,7 +271,7 @@
   }
   .tally-hang:hover,
   .tally-hang:focus-visible {
-    transform: translateY(-6px) rotate(1.5deg);
+    transform: translateY(-3px) rotate(0.5deg);
     filter: drop-shadow(0 16px 24px oklch(0.000 0.000 0.0 / 0.65));
   }
   .tally-face {
@@ -403,9 +403,36 @@
   }
 }
 
+/* Brief, one-shot motion only; never delay a player's controls or the clock. */
+@keyframes silk-arrive {
+  from { opacity: 0.75; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes paper-appear {
+  from { opacity: 0.7; }
+  to { opacity: 1; }
+}
+
+@keyframes card-settle {
+  from { opacity: 0.8; transform: translateY(5px) rotate(-0.6deg); }
+  to { opacity: 1; transform: translateY(0) rotate(0deg); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .motion-enter { animation: silk-arrive 300ms ease-out; }
+  .motion-reveal { animation: silk-arrive 260ms ease-out; }
+  .motion-card { animation: card-settle 240ms ease-out backwards; }
+  .motion-dialog[data-state="open"] { animation: paper-appear 200ms ease-out; }
+  .motion-dialog[data-state="closed"] { animation: paper-appear 140ms ease-in reverse; }
+  .evidence-token { animation: paper-appear 220ms ease-out; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .astrolabe-ring {
-    animation: none;
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }
 

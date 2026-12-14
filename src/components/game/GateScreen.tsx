@@ -18,7 +18,7 @@ export function GateScreen({ initialName, onStart, onLeaderboard }: Props) {
 
   return (
     <main className="flex flex-1 items-center justify-center overflow-y-auto p-4 sm:p-6">
-      <div className="w-full max-w-lg">
+      <div className="motion-enter w-full max-w-lg">
         <div className="scroll-roller" />
         <div className="ruled-silk-paper relative px-6 py-7 sm:px-10 sm:py-8">
           <div

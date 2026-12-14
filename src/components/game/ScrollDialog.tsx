@@ -19,10 +19,10 @@ export function ScrollDialog({ open, onClose, title, tag, subtitle, wide, timer,
   return (
     <Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm" />
+        <Dialog.Overlay className="motion-dialog fixed inset-0 z-40 bg-lacquer/75 backdrop-blur-sm" />
         <Dialog.Content
           aria-describedby={undefined}
-          className={`fixed inset-x-0 bottom-0 z-50 w-full outline-hidden sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 ${
+          className={`motion-dialog fixed inset-x-0 bottom-0 z-50 w-full outline-hidden sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 ${
             wide ? "max-w-2xl" : "max-w-xl"
           }`}
         >

@@ -35,7 +35,7 @@ export function CardsScreen({ pending, error, retryAt, onEnter }: Props) {
 
   return (
     <main className="flex flex-1 flex-col items-center justify-center overflow-y-auto p-4 sm:p-6">
-      <div className="w-full max-w-6xl">
+      <div className="motion-enter w-full max-w-6xl">
         <div className="mb-5 text-center">
           <span className="text-[11px] font-semibold font-subtitle uppercase tracking-[0.22em] text-gold">
             Giai Đoạn I · Rút Lệnh Bài Nhập Vai
@@ -66,7 +66,10 @@ export function CardsScreen({ pending, error, retryAt, onEnter }: Props) {
                   className={`tally-hang group flex cursor-pointer flex-col items-center focus:outline-hidden ${DROPS[idx] ?? ""}`}
                 >
                   <span className="hidden h-6 w-0.5 bg-vermilion lg:block" />
-                  <span className="tally-face relative block w-full rounded-b-lg rounded-t-2xl border-2 border-wood p-3 text-center shadow-xl">
+                  <span
+                    style={{ animationDelay: `${idx * 25}ms` }}
+                    className="tally-face motion-card relative block w-full rounded-b-lg rounded-t-2xl border-2 border-wood p-3 text-center shadow-xl"
+                  >
                     <span className="mx-auto mb-1.5 block h-3 w-3 rounded-full border border-gold bg-jade" />
                     <span className="block font-mono text-[10px] font-bold text-vermilion">
                       LỆNH BÀI 0{idx + 1}
@@ -91,7 +94,7 @@ export function CardsScreen({ pending, error, retryAt, onEnter }: Props) {
             </div>
           </>
         ) : (
-          <div className="mx-auto mt-4 max-w-2xl">
+          <div className="motion-reveal mx-auto mt-4 max-w-2xl">
             <div className="scroll-roller" />
             <div className="ruled-silk-paper p-6 sm:p-7">
               <div className="flex flex-col justify-between gap-3 border-b border-wood/35 pb-4 sm:flex-row sm:items-center">

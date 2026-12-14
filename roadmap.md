@@ -5,3 +5,4 @@
 - [x] Chơi thử lại luồng chính và kiểm tra nội dung mới trên giao diện.
 - [x] Lưu nguyên vẹn tài liệu gốc trong `docs/` để các bản sao dự án giữ được nguồn thiết kế.
 - [x] Thêm nhạc nền lặp lại đoạn 1:08–1:40 và nút bật/tắt; đã thử phát nhạc thật, lặp, chuyển màn và tắt trên máy tính cùng hai kích thước điện thoại.
+- [x] Thêm hiệu ứng nhẹ khi vào màn, trải thẻ, mở thân phận và xem hồ sơ; kiểm tra điện thoại, máy tính và chế độ giảm chuyển động.

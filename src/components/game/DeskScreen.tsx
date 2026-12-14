@@ -47,7 +47,7 @@ function QuestionBody({
 
   return (
     <>
-      <div className="custom-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3 sm:px-6 sm:py-4">
+      <div className="motion-enter custom-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3 sm:px-6 sm:py-4">
         {intro}
         <h1 className="font-display text-2xl font-bold leading-tight text-ink sm:text-3xl">
           {question.title}

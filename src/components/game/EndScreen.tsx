@@ -11,7 +11,7 @@ type Props = {
 export function EndScreen({ result, onLeaderboard, onPlayAgain }: Props) {
   return (
     <main className="flex flex-1 flex-col items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-lg">
+      <div className="motion-enter w-full max-w-lg">
         <div className="scroll-roller" />
         <div className="ruled-silk-paper space-y-5 p-7 text-center sm:p-9">
           <div
