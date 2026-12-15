@@ -7,7 +7,7 @@
 - [x] Thêm nhạc nền lặp lại đoạn 1:08–1:40 và nút bật/tắt; đã thử phát nhạc thật, lặp, chuyển màn và tắt trên máy tính cùng hai kích thước điện thoại.
 - [x] Thêm hiệu ứng nhẹ khi vào màn, trải thẻ, mở thân phận và xem hồ sơ; kiểm tra điện thoại, máy tính và chế độ giảm chuyển động.
 
-- [ ] Câu 2 và Câu 4 chọn một đáp án cưỡng chế ngẫu nhiên mỗi ván, lưu ổn định; đáp án khác vô hiệu với mọi nhân vật.
-- [ ] Thêm 15% được cứu khi đáp án cưỡng chế gây tử vong; vẫn phải phá án đúng để thắng.
+- [x] Câu 2 và Câu 4 chọn một đáp án cưỡng chế ngẫu nhiên mỗi ván, lưu ổn định; đáp án khác vô hiệu với mọi nhân vật.
+- [x] Thêm 15% được cứu khi đáp án cưỡng chế gây tử vong; vẫn phải phá án đúng để thắng.
 
-- [ ] Kiểm thử luật cưỡng chế, chống đổi kết quả khi tải lại và thao tác trên màn chơi.
+- [x] Kiểm thử luật cưỡng chế, chống đổi kết quả khi tải lại và thao tác trên màn chơi; 37 kiểm thử đạt, đã thử nhánh được cứu và tử vong trên điện thoại/máy tính, xóa hai lượt thử.
